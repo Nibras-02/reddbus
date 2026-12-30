@@ -1,6 +1,9 @@
-const webPush = require('web-push');
 const { env } = require('../config/env');
 const { PushDevice } = require('../models/notifications');
+
+// web-push is loaded only when a push is sent, so a problem with it can never break login or search.
+let webPushModule;
+const getWebPush = async () => (webPushModule ||= await import('web-push').then((m) => m.default || m));
 
 const isConfigured = () => Boolean(env.push.publicKey && env.push.privateKey);
 
@@ -28,6 +31,7 @@ function isPushAddress(endpoint) {
 async function sendToDevice(device, payload, { ttl, urgent }) {
   if (process.env.NODE_ENV === 'test') return module.exports.testSend(device, payload);
   const subject = env.smtp.user ? `mailto:${env.smtp.user}` : 'mailto:admin@reddbus.example';
+  const webPush = await getWebPush();
   return webPush.sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(payload), {
     vapidDetails: { subject, ...env.push },
     TTL: ttl,
