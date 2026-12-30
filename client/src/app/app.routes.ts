@@ -44,6 +44,24 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage),
   },
 
+  {
+    path: 'notifications',
+    title: 'Notifications',
+    canActivate: [loginGuard],
+    loadComponent: () => import('./pages/notifications/history').then((m) => m.NotificationsPage),
+  },
+  {
+    path: 'notifications/settings',
+    title: 'Notification settings',
+    canActivate: [loginGuard],
+    loadComponent: () => import('./pages/notifications/settings').then((m) => m.NotificationSettingsPage),
+  },
+  {
+    path: 'stop-offers',
+    title: 'Stop offers',
+    loadComponent: () => import('./pages/notifications/stop-offers').then((m) => m.StopOffersPage),
+  },
+
   { path: 'community', title: 'Community', loadComponent: () => import('./pages/community/feed').then((m) => m.FeedPage) },
   { path: 'community/board/:board', title: 'Community', loadComponent: () => import('./pages/community/feed').then((m) => m.FeedPage) },
   {

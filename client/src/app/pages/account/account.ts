@@ -56,6 +56,14 @@ import { Toasts } from '../../shared/ui';
         <button class="btn">{{ 'Save profile' | t }}</button>
       </form>
 
+      <section class="card row">
+        <div>
+          <h2>{{ 'Notifications' | t }}</h2>
+          <p class="muted">{{ 'Email, push messages, reminders, offers and language' | t }}</p>
+        </div>
+        <a routerLink="/notifications/settings" class="btn quiet push">{{ 'Change' | t }}</a>
+      </section>
+
       <form class="card stack" (ngSubmit)="savePassword()" novalidate>
         <h2>{{ 'Change password' | t }}</h2>
         <div class="form-grid">

@@ -34,8 +34,9 @@
   --shadow: 0 1px 2px rgb(36 28 46 / 0.06), 0 6px 20px rgb(36 28 46 / 0.07);
   --shadow-high: 0 20px 60px rgb(36 28 46 / 0.28);
 
-  /* Anek has sister fonts for Hindi, Tamil, Telugu and Malayalam. */
-  --font: 'Anek Latin Variable', 'Anek Latin', 'Noto Sans', system-ui, sans-serif;
+  /* The sister fonts are only downloaded when a page shows their letters. */
+  --font: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Tamil Variable', 'Anek Telugu Variable',
+    'Anek Malayalam Variable', 'Noto Sans', system-ui, sans-serif;
 
   --radius: 14px;
   --radius-small: 9px;

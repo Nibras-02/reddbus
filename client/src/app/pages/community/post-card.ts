@@ -70,6 +70,12 @@ import { KINDS, STATUS_TEXT } from './labels';
             }
           }
         </div>
+        @if (p.photoCredit; as credit) {
+          <p class="photo-credit">
+            {{ 'Photo' | t }}: <a [href]="credit.source" target="_blank" rel="noopener">{{ credit.author }}</a>,
+            <a [href]="credit.licenseUrl" target="_blank" rel="noopener">{{ credit.license }}</a>, Wikimedia Commons
+          </p>
+        }
       }
 
       @if (p.status === 'published' || p.mine) {

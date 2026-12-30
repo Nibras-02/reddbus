@@ -17,6 +17,7 @@ const { refreshPost } = require('../src/services/community');
 const { newReference } = require('../src/services/bookings');
 const { DAY, HOUR, MINUTE, addDays, istDate, istMoment } = require('../src/utils/time');
 const data = require('./seed-data');
+const photoCredits = require('./photos/credits.json');
 
 const ago = (days, hours = 0) => new Date(Date.now() - days * DAY - hours * HOUR);
 const roundFare = (fare) => Math.round(fare / 10) * 10;
@@ -93,6 +94,7 @@ async function seedCommunity(users) {
         data: fs.readFileSync(path.join(__dirname, 'photos', `${photo}.jpg`)),
       });
       post.photos = [file._id];
+      post.photoCredit = photoCredits[photo];
     }
     post.featured = created.length === 3;
     await post.save();

@@ -23,10 +23,13 @@ npm run setup
 npm run seed
 ```
 
-- `setup` creates `server/.env` with random secrets and passwords.
+- `setup` creates `server/.env` with random secrets, passwords and keys for push messages.
 - `seed` adds cities, buses, discussion boards and sample members.
 
 Warnings from `npm audit` are about build tools only. Do not run `npm audit fix --force`, it can break the versions.
+
+After you copy in a newer version of the project, stop both terminals and run `npm run install:all` and
+`npm run setup` once more. Values that are already in `server/.env` are kept.
 
 **Every time**, use two terminals:
 
@@ -51,9 +54,9 @@ The passwords are in `server/.env`.
 | `arjun@`, `kavya@`, `imran@reddbus.example` | `DEMO_PASSWORD` | More verified members |
 | `newbie@reddbus.example` | `DEMO_PASSWORD` | Member who has not verified the email |
 
-### Verification codes
+### Emails and verification codes
 
-Without email settings, codes are printed in the `npm run server` terminal.
+Without email settings, codes and all other emails are printed in the `npm run server` terminal.
 To send real emails, turn on 2-step verification in the Google account, create an
 [app password](https://myaccount.google.com/apppasswords), and put both values in `server/.env`:
 
@@ -93,13 +96,28 @@ SMTP_PASS=the 16 letter app password
    | `MONGODB_URI` | The Atlas connection string |
    | `JWT_SECRET` | A long random text, different from the local one |
    | `PUBLIC_URL` | The live address, for example `https://reddbus.vercel.app` |
-   | `SMTP_USER`, `SMTP_PASS` | Gmail address and app password, needed for verification codes |
+   | `SMTP_USER`, `SMTP_PASS` | Gmail address and app password, needed for all emails |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Copy both from `server/.env`. Needed for push messages |
+   | `CRON_SECRET` | A random text of letters and numbers, at least 16 long |
+
+5. **Reminders on time.** Vercel's free plan runs a timer only once a day. ReddBus also looks for due reminders
+   while people visit the site. To have them checked every 30 minutes even when nobody is there, open the GitHub
+   repository, Settings, Secrets and variables, Actions, and add two repository secrets: `SITE_URL` (the live address)
+   and `CRON_SECRET` (the same text as in Vercel). The workflow is in `.github/workflows/notifications.yml`.
+   GitHub may start it some minutes late.
 
 ## How the important parts work
 
 - **No double booking.** Every taken seat is one document with a unique index on trip and seat.
   If two people press the button together, MongoDB accepts only one.
 - **Seat hold.** Seats are held for 10 minutes while the person pays, then freed automatically.
+- **Notifications.** An event (booking, cancellation, new time, reminder, offer) writes one entry into the member's
+  history and one delivery record for email and one for push. Each record has its own status and log.
+  Temporary problems are tried again after 1, 5, 30 and 120 minutes. Two servers can never send the same message
+  twice, because a message is claimed in the database first.
+- **Push status is real.** The browser reports back when it showed a message and when somebody opened it.
+  For email, "Sent" means that the mail server accepted it.
+- **Notification texts** are in `server/src/i18n/notifications.js`. Only facts are stored, so the history follows a language change.
 - **Payment is a demo.** No card details are asked for.
 - **Departures** are created from the timetable when somebody searches a date, so the site never runs out of buses.
 - **Login** uses a cookie that page scripts cannot read.
@@ -109,4 +127,4 @@ SMTP_PASS=the 16 letter app password
 
 ## Credits
 
-Font: Anek Latin (OFL). Icons: Lucide (ISC) and Simple Icons (CC0). The sample pictures were drawn for this project.
+Fonts: Anek (OFL). Icons: Lucide (ISC) and Simple Icons (CC0). The sample photos come from Wikimedia Commons; see `docs/PHOTO_CREDITS.md`.

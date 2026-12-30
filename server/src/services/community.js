@@ -79,6 +79,7 @@ function describePost(post, viewer, liked) {
     title: post.title,
     body: post.body,
     photos: post.photos.map(String),
+    photoCredit: post.photoCredit?.author ? post.photoCredit : undefined,
     from: post.from,
     to: post.to,
     board: post.board && { slug: post.board.slug, name: post.board.name, category: post.board.category },

@@ -12,7 +12,7 @@ const { fail, escapeRegex, paging } = require('../utils/http');
 
 const router = express.Router();
 const MAX_PHOTOS = 4;
-const SHARE_CHANNELS = ['whatsapp', 'facebook', 'x', 'telegram', 'email', 'copy', 'device'];
+const SHARE_CHANNELS = ['whatsapp', 'instagram', 'facebook', 'x', 'telegram', 'email', 'copy', 'device'];
 
 /* Boards */
 
@@ -169,6 +169,8 @@ router.put('/posts/:id', writeLimiter, requireVerified, async (req, res) => {
   }
   const values = await readPost(req, post);
   const reviewReason = community.autoReview(values.title, values.body);
+  // The credit belongs to the old photo, so it goes when the photos change.
+  if (String(post.photos) !== String(values.photos)) post.photoCredit = undefined;
   Object.assign(post, values, { editedAt: new Date() });
   // An edit can send a post to review. It never releases one that is waiting.
   if (reviewReason) Object.assign(post, { status: 'pending', moderationReason: reviewReason });

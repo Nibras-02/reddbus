@@ -1,7 +1,31 @@
 const { Schema, model } = require('mongoose');
+const { LANGUAGE_CODES } = require('../i18n/notifications');
 
 const codeSchema = new Schema(
   { hash: String, expiresAt: Date, sentAt: Date, attempts: { type: Number, default: 0 } },
+  { _id: false },
+);
+
+const bothChannels = () => ({
+  email: { type: Boolean, default: true },
+  push: { type: Boolean, default: true },
+});
+
+/** Offers stay off until the person asks for them. Messages about a booking start on. */
+const notifySchema = new Schema(
+  {
+    email: { type: Boolean, default: true },
+    push: { type: Boolean, default: true },
+    offers: { type: Boolean, default: false },
+    reminderHours: { type: [Number], default: [24, 3] },
+    topics: {
+      booking: bothChannels(),
+      cancellation: bothChannels(),
+      schedule: bothChannels(),
+      reminder: bothChannels(),
+      offer: bothChannels(),
+    },
+  },
   { _id: false },
 );
 
@@ -15,6 +39,8 @@ const userSchema = new Schema(
     bio: { type: String, default: '' },
     homeCity: { type: String, default: '' },
     phone: { type: String, default: '' },
+    language: { type: String, enum: LANGUAGE_CODES, default: 'en' },
+    notify: { type: notifySchema, default: () => ({}) },
     suspendedUntil: { type: Date, default: null },
     suspendReason: { type: String, default: '' },
     // Raised when the password changes, which signs out every other device.

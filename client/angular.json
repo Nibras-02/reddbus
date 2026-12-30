@@ -27,11 +27,16 @@
             ],
             "styles": [
               "node_modules/@fontsource-variable/anek-latin/index.css",
+              "node_modules/@fontsource-variable/anek-devanagari/index.css",
+              "node_modules/@fontsource-variable/anek-tamil/index.css",
+              "node_modules/@fontsource-variable/anek-telugu/index.css",
+              "node_modules/@fontsource-variable/anek-malayalam/index.css",
               "src/styles/tokens.css",
               "src/styles/base.css",
               "src/styles/components.css",
               "src/styles/travel.css",
-              "src/styles/community.css"
+              "src/styles/community.css",
+              "src/styles/notifications.css"
             ]
           },
           "configurations": {

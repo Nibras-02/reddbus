@@ -125,6 +125,10 @@ export class Dialogs {
                 <span>{{ channel.name | t }}</span>
               </a>
             }
+            <button type="button" class="share-option" (click)="instagram()">
+              <app-icon name="instagram" />
+              <span>{{ 'Instagram' | t }}</span>
+            </button>
             @if (canUseDevice) {
               <button type="button" class="share-option" (click)="deviceShare()">
                 <app-icon name="smartphone" />
@@ -284,6 +288,20 @@ export class DialogHost {
     } catch {
       this.toasts.show('Select the link and copy it');
     }
+  }
+
+  /** Instagram has no share address for websites, so the link is copied and its site opened. */
+  protected async instagram(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.link('instagram'));
+    } catch {
+      this.toasts.show('Select the link and copy it');
+      return;
+    }
+    this.count('instagram');
+    window.open('https://www.instagram.com/', '_blank', 'noopener');
+    this.box().nativeElement.close();
+    this.toasts.show('Link copied. Paste it in an Instagram story or message.');
   }
 
   protected async deviceShare(): Promise<void> {

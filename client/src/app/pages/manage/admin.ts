@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router } from '@angular/router';
 import { TPipe } from '../../core/i18n';
 import { AdminBoards, AdminBookings, AdminMembers, AdminOverview } from './admin-people';
+import { AdminNotifications } from './admin-notifications';
 import { AdminBuses, AdminDepartures, AdminRoutes, AdminTimetable } from './admin-transport';
 
 const TABS = [
@@ -13,13 +14,14 @@ const TABS = [
   ['bookings', 'Bookings'],
   ['members', 'Members'],
   ['boards', 'Boards'],
+  ['notifications', 'Notifications'],
 ];
 
 @Component({
   selector: 'app-admin',
   imports: [
     AdminOverview, AdminDepartures, AdminTimetable, AdminRoutes, AdminBuses,
-    AdminBookings, AdminMembers, AdminBoards, TPipe,
+    AdminBookings, AdminMembers, AdminBoards, AdminNotifications, TPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -39,6 +41,7 @@ const TABS = [
         @case ('bookings') { <app-admin-bookings /> }
         @case ('members') { <app-admin-members /> }
         @case ('boards') { <app-admin-boards /> }
+        @case ('notifications') { <app-admin-notifications /> }
       }
     </div>
   `,

@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 const { connectDb } = require('./config/db');
 const { loadUser } = require('./middleware/auth');
 const { notFound, onError } = require('./middleware/errors');
+const { workWhileVisited } = require('./services/notifications');
 
 const app = express();
 
@@ -21,6 +22,8 @@ app.use(async (req, res, next) => {
   next();
 });
 
+app.use(workWhileVisited);
+
 app.use('/s', require('./routes/share'));
 
 app.use('/api', loadUser, (req, res, next) => {
@@ -31,6 +34,8 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api', require('./routes/catalog'));
 app.use('/api/bookings', require('./routes/bookings'));
+app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/cron', require('./routes/cron'));
 app.use('/api/photos', require('./routes/photos'));
 app.use('/api/community', require('./routes/community'));
 app.use('/api/moderation', require('./routes/moderation'));

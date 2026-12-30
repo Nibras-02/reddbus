@@ -4,11 +4,13 @@ const check = require('../utils/validate');
 const { fail } = require('../utils/http');
 const { HOUR, MINUTE } = require('../utils/time');
 const { seatLayout, seatPrice } = require('./seats');
+const { notifyBooking } = require('./notifications');
 const { describeTrip, tripStops } = require('./trips');
 
 const HOLD_MINUTES = 10;
 const MAX_SEATS = 6;
 const TAX_RATE = 0.05;
+const CANCELLED_BY_OPERATOR = 'Cancelled by the operator';
 const PAYMENT_METHODS = ['upi', 'card', 'netbanking'];
 
 /** Share of the ticket price that comes back, by hours left before departure. */
@@ -167,7 +169,9 @@ async function payBooking(booking, method) {
     },
     { returnDocument: 'after' },
   );
-  return confirmed || Booking.findById(booking._id);
+  if (!confirmed) return Booking.findById(booking._id);
+  await notifyBooking('booking_confirmed', confirmed, { extra: { total: confirmed.total } });
+  return confirmed;
 }
 
 async function cancelBooking(booking, reason) {
@@ -184,6 +188,7 @@ async function cancelBooking(booking, reason) {
   );
   if (!cancelled) fail(409, 'Only confirmed bookings can be cancelled');
   await releaseSeats(booking._id);
+  await notifyBooking('booking_cancelled', cancelled, { extra: { refund: cancelled.refund } });
   return cancelled;
 }
 
@@ -192,7 +197,7 @@ async function cancelTripBookings(tripId, reason) {
   const bookings = await Booking.find({ trip: tripId, status: { $in: ['pending', 'confirmed'] } });
   for (const booking of bookings) {
     const paid = booking.status === 'confirmed';
-    await Booking.updateOne(
+    const changed = await Booking.updateOne(
       { _id: booking._id, status: booking.status },
       {
         $set: paid
@@ -201,6 +206,11 @@ async function cancelTripBookings(tripId, reason) {
       },
     );
     await releaseSeats(booking._id);
+    if (paid && changed.modifiedCount) {
+      // The standard reason is English, and the message says the same already.
+      const note = reason === CANCELLED_BY_OPERATOR ? '' : reason;
+      await notifyBooking('trip_cancelled', booking, { extra: { refund: booking.total, note } });
+    }
   }
   return bookings.filter((b) => b.status === 'confirmed').length;
 }
@@ -240,6 +250,7 @@ async function describeBooking(booking) {
 }
 
 module.exports = {
+  CANCELLED_BY_OPERATOR,
   REFUND_RULES,
   refundFor,
   createBooking,

@@ -39,6 +39,8 @@ const postSchema = new Schema(
     title: { type: String, required: true },
     body: { type: String, required: true },
     photos: [{ type: ObjectId, ref: 'Photo' }],
+    /** Only for sample posts, whose photos come from Wikimedia Commons. */
+    photoCredit: { author: String, license: String, licenseUrl: String, source: String },
     from: { type: String, default: '' },
     to: { type: String, default: '' },
     ...moderationFields,

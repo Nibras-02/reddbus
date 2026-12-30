@@ -13,6 +13,9 @@ export class Auth {
   readonly isModerator = computed(() => ['moderator', 'admin'].includes(this.user()?.role ?? ''));
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
 
+  /** Set by the notifications, which must disconnect this browser while the session is still valid. */
+  beforeLogout?: () => Promise<unknown>;
+
   /** Runs once before the first page opens. The site still works when it fails. */
   async restore(): Promise<void> {
     try {
@@ -64,6 +67,8 @@ export class Auth {
   }
 
   async logout(): Promise<void> {
+    // Logging out must work even when the push service of the browser does not answer.
+    await Promise.race([this.beforeLogout?.().catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
     await this.post('logout', {});
     this.user.set(null);
     await this.router.navigateByUrl('/');

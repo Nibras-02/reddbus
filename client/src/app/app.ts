@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { Auth } from './core/auth';
 import { TPipe } from './core/i18n';
+import { Notifications } from './core/notifications';
 import { Icon } from './shared/icon';
 import { Avatar, DialogHost, ToastList } from './shared/ui';
 
@@ -54,6 +55,7 @@ import { Avatar, DialogHost, ToastList } from './shared/ui';
                 <div class="menu-panel">
                   <a [routerLink]="['/u', user.id]"><app-icon name="user" />{{ 'My profile' | t }}</a>
                   <a routerLink="/account"><app-icon name="settings" />{{ 'Account settings' | t }}</a>
+                  <a routerLink="/notifications/settings"><app-icon name="bell" />{{ 'Notification settings' | t }}</a>
                   @if (!user.verified) {
                     <a routerLink="/verify"><app-icon name="shield-check" />{{ 'Verify your email' | t }}</a>
                   }
@@ -72,6 +74,19 @@ import { Avatar, DialogHost, ToastList } from './shared/ui';
             <a routerLink="/register" class="btn small">{{ 'Sign up' | t }}</a>
           }
         </nav>
+        @if (auth.user()) {
+          <a
+            routerLink="/notifications"
+            routerLinkActive="active"
+            class="icon-btn bell"
+            [attr.aria-label]="(notifications.unread() ? 'Notifications, {n} unread' : 'Notifications') | t: { n: notifications.unread() }"
+          >
+            <app-icon name="bell" />
+            @if (notifications.unread(); as unread) {
+              <span class="bell-count">{{ unread > 99 ? '99+' : unread }}</span>
+            }
+          </a>
+        }
       </div>
     </header>
 
@@ -91,6 +106,7 @@ import { Avatar, DialogHost, ToastList } from './shared/ui';
 })
 export class App {
   protected readonly auth = inject(Auth);
+  protected readonly notifications = inject(Notifications);
   protected readonly navOpen = signal(false);
   protected readonly menuOpen = signal(false);
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
@@ -104,6 +120,7 @@ export class App {
       .subscribe(() => {
         this.navOpen.set(false);
         this.menuOpen.set(false);
+        void this.notifications.refresh();
       });
   }
 

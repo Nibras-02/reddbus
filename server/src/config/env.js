@@ -3,12 +3,24 @@ require('dotenv').config({ path: path.join(__dirname, '../../.env'), quiet: true
 
 const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
+// Emails and reminders are written without a visitor, so the address of the site must be known.
+const publicUrl =
+  process.env.PUBLIC_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  (isProduction ? '' : 'http://localhost:4200');
+
 const env = {
   isProduction,
   port: Number(process.env.PORT) || 5000,
   mongoUri: process.env.MONGODB_URI || (isProduction ? '' : 'mongodb://127.0.0.1:27017/reddbus'),
   jwtSecret: process.env.JWT_SECRET || '',
-  publicUrl: (process.env.PUBLIC_URL || '').replace(/\/+$/, ''),
+  publicUrl: publicUrl.replace(/\/+$/, ''),
+  /** Protects the address that starts the background work on Vercel. */
+  cronSecret: process.env.CRON_SECRET || '',
+  push: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+  },
   smtp: {
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT) || 465,

@@ -386,6 +386,7 @@
 }
 
 .field > span:first-child,
+.field > label:first-child,
 .legend {
   display: block;
   margin-bottom: 0.3rem;
@@ -427,6 +428,141 @@
 .input:focus {
   outline: 3px solid var(--link-soft);
   border-color: var(--link);
+}
+
+/* City list, drawn by us so it always follows the theme */
+.city-box {
+  position: relative;
+}
+
+.city-box > input {
+  padding-right: 2.4rem;
+}
+
+.city-box > app-icon {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.city-list {
+  position: absolute;
+  inset: calc(100% + 6px) auto auto 0;
+  z-index: 10;
+  width: max(100%, 270px);
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-high);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.city-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.city-list small {
+  color: var(--muted);
+  text-align: right;
+}
+
+.city-list li:hover {
+  background: var(--bg);
+}
+
+.city-list li.active,
+.city-list li[aria-selected='true'] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.city-list li.none {
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Other dropdowns: browsers that can style the open list follow our theme.
+   Older ones keep their own list, which still obeys color-scheme. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  select::picker-icon {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.15rem 0 auto;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  ::picker(select) {
+    max-height: 320px;
+    margin-block: 6px;
+    padding: 0.35rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-high);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  option {
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    font-weight: 400;
+  }
+
+  option::checkmark {
+    display: none;
+  }
+
+  option:hover,
+  option:focus-visible {
+    outline: none;
+    background: var(--bg);
+  }
+
+  option:checked {
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+
+  optgroup {
+    padding-block: 0.3rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  optgroup option {
+    color: var(--ink);
+  }
 }
 
 .form-grid {

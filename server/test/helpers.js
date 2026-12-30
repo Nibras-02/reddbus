@@ -10,6 +10,7 @@ const User = require('../src/models/User');
 const { Board } = require('../src/models/community');
 const { Bus, City, Route, Schedule } = require('../src/models/transport');
 const { outbox } = require('../src/services/mailer');
+const { settled } = require('../src/utils/background');
 const { addDays, istDate } = require('../src/utils/time');
 
 const PASSWORD = 'Travel123';
@@ -35,6 +36,7 @@ async function startDb() {
 }
 
 const stopDb = async () => {
+  await settled();
   await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
 };

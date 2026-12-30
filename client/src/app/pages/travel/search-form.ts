@@ -5,26 +5,21 @@ import { Catalog } from '../../core/catalog';
 import { indiaDate } from '../../core/dates';
 import { I18n, TPipe } from '../../core/i18n';
 import { City } from '../../core/models';
+import { CityInput } from '../../shared/city-input';
 import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-search-form',
-  imports: [FormsModule, Icon, TPipe],
+  imports: [FormsModule, CityInput, Icon, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="ticket-search" [class.compact]="compact()" (ngSubmit)="search()" novalidate>
       <div class="fields">
-        <label class="field">
-          <span>{{ 'From' | t }}</span>
-          <input name="from" list="city-names" autocomplete="off" [placeholder]="'City' | t" [ngModel]="fromCity()" (ngModelChange)="fromCity.set($event)" />
-        </label>
+        <app-city-input label="From" field="from" [cities]="cities()" [(value)]="fromCity" />
         <button type="button" class="icon-btn swap" (click)="swap()" [attr.aria-label]="'Swap cities' | t">
           <app-icon name="arrow-left-right" />
         </button>
-        <label class="field">
-          <span>{{ 'To' | t }}</span>
-          <input name="to" list="city-names" autocomplete="off" [placeholder]="'City' | t" [ngModel]="toCity()" (ngModelChange)="toCity.set($event)" />
-        </label>
+        <app-city-input label="To" field="to" [cities]="cities()" [(value)]="toCity" />
         <label class="field">
           <span>{{ 'Date' | t }}</span>
           <input type="date" name="date" [min]="today" [max]="lastDay" [ngModel]="day()" (ngModelChange)="day.set($event)" />
@@ -36,11 +31,6 @@ import { Icon } from '../../shared/icon';
       @if (problem()) {
         <p class="problem" role="alert">{{ problem() }}</p>
       }
-      <datalist id="city-names">
-        @for (city of cities(); track city.name) {
-          <option [value]="city.name">{{ city.state }}</option>
-        }
-      </datalist>
     </form>
   `,
 })

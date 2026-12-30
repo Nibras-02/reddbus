@@ -127,6 +127,7 @@ export interface Post {
   title: string;
   body: string;
   photos: string[];
+  photoCredit?: { author: string; license: string; licenseUrl: string; source: string };
   from: string;
   to: string;
   board: { slug: string; name: string; category: BoardCategory } | null;

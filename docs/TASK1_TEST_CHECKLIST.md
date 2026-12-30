@@ -15,7 +15,7 @@ Use a normal window for one member and an Incognito window for another.
 | 8 | Review or remove posts | Menu, Moderation (admin) | Publish the reported post again with Publish it. Report another one and use Remove with a reason. The author sees the reason on their profile. History lists each decision. | ☐ |
 | 9 | Automatic check | Write a post | Write a post with the words "free money". It waits for a moderator and others cannot see it. | ☐ |
 | 10 | Stop a member who misuses the community | Moderation or a member's profile | Pause posting for 7 days. That member cannot post until you allow it again. | ☐ |
-| 11 | Share selected content on social media | Share button | Open Share on a post. WhatsApp, Facebook, X, Telegram and Email open with the post's link, and Copy link copies it. Previews with title and photo need the live site. | ☐ |
+| 11 | Share selected content on social media | Share button | Open Share on a post. WhatsApp, Facebook, X, Telegram and Email open with the post's link, and Copy link copies it. Instagram copies the link and opens Instagram, where you paste it in a story or message. Previews with title and photo need the live site. | ☐ |
 | 12 | Bring people back to the platform | Shared link | Open the copied link in Incognito. The post opens with an invitation to join. As the author, reload the post: "1 person came back through it". | ☐ |
 | 13 | Activity visible on profiles | Click any member's name | The profile shows posts, comments and likes, with tabs, totals and badges. | ☐ |
 | 14 | Popular content is highlighted | Community, right side, and start page | Trending now, Editor picks and Top contributors are shown. A post with 10 points gets the Popular badge (like 1, comment 2, share 3). As admin, use Make editor pick. | ☐ |

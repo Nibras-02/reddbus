@@ -3,7 +3,8 @@ const User = require('../models/User');
 const { Board, BOARD_CATEGORIES, Post, Report } = require('../models/community');
 const { Booking, Bus, City, Route, Schedule, Trip } = require('../models/transport');
 const { requireAdmin } = require('../middleware/auth');
-const { cancelTripBookings } = require('../services/bookings');
+const { CANCELLED_BY_OPERATOR, cancelTripBookings } = require('../services/bookings');
+const { notifyDelay } = require('../services/notifications');
 const { ensureTrips, describeTrip } = require('../services/trips');
 const check = require('../utils/validate');
 const { fail, escapeRegex, paging } = require('../utils/http');
@@ -11,6 +12,7 @@ const { MINUTE, istDate, isRealDate } = require('../utils/time');
 
 const router = express.Router();
 router.use(requireAdmin);
+router.use('/notifications', require('./admin-notifications'));
 
 const findOr404 = async (Model, id, label) => {
   const item = await Model.findById(check.id(id, label));
@@ -169,20 +171,23 @@ router.post('/trips/:id/delay', async (req, res) => {
   // Always count from the planned time, so setting a delay twice does not add up.
   const plannedDeparture = trip.departureAt.getTime() - trip.delayMinutes * MINUTE;
   const plannedArrival = trip.arrivalAt.getTime() - trip.delayMinutes * MINUTE;
+  const previousMinutes = trip.delayMinutes;
   trip.departureAt = new Date(plannedDeparture + minutes * MINUTE);
   trip.arrivalAt = new Date(plannedArrival + minutes * MINUTE);
   trip.delayMinutes = minutes;
   trip.status = minutes ? 'delayed' : 'scheduled';
   trip.note = note;
   await trip.save();
-  res.json(describeTrip(await trip.populate('route bus'), 0));
+  await trip.populate('route bus');
+  if (minutes !== previousMinutes) await notifyDelay(trip, previousMinutes);
+  res.json(describeTrip(trip, 0));
 });
 
 router.post('/trips/:id/cancel', async (req, res) => {
   const trip = await findOr404(Trip, req.params.id, 'Trip');
   if (trip.departureAt <= new Date()) fail(409, 'This bus has already left');
   trip.status = 'cancelled';
-  trip.note = check.text(req.body?.note, 'Note', { max: 200, optional: true }) || 'Cancelled by the operator';
+  trip.note = check.text(req.body?.note, 'Note', { max: 200, optional: true }) || CANCELLED_BY_OPERATOR;
   await trip.save();
   const refunded = await cancelTripBookings(trip._id, trip.note);
   res.json({ ...describeTrip(await trip.populate('route bus'), 0), refunded });

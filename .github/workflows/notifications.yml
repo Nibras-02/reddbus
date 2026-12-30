@@ -1,0 +1,30 @@
+# Sends journey reminders and retries failed messages on the live site.
+# Vercel's free plan runs its own timer only once a day, so GitHub calls the
+# site every 30 minutes. Needs two repository secrets (Settings, Secrets and
+# variables, Actions): SITE_URL and CRON_SECRET. Without them it does nothing.
+name: Notifications
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the live site
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "SITE_URL or CRON_SECRET is not set, nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/notifications"

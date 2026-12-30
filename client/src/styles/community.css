@@ -235,6 +235,16 @@ a.author-name:hover {
   max-height: 640px;
 }
 
+.photo-credit {
+  padding: 0.4rem 1.1rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.photo-credit a {
+  color: inherit;
+}
+
 .post-actions {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+const webPush = require('web-push');
+
 const target = path.join(__dirname, '../.env');
 const example = path.join(__dirname, '../.env.example');
 
@@ -14,7 +16,13 @@ const defaults = {
   JWT_SECRET: crypto.randomBytes(48).toString('hex'),
   ADMIN_PASSWORD: easyPassword(),
   DEMO_PASSWORD: easyPassword(),
+  CRON_SECRET: crypto.randomBytes(24).toString('hex'),
 };
+// The two push keys belong together, so they are only made when both are missing.
+if (!/^VAPID_(PUBLIC|PRIVATE)_KEY=[ \t]*\S/m.test(text)) {
+  const keys = webPush.generateVAPIDKeys();
+  Object.assign(defaults, { VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey });
+}
 const added = [];
 for (const [key, value] of Object.entries(defaults)) {
   const emptyLine = new RegExp(`^${key}=[ \\t]*$`, 'm');

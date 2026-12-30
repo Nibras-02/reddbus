@@ -5,6 +5,7 @@ import { DurationPipe, MoneyPipe, WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
 import { I18n, TPipe } from '../../core/i18n';
 import { Booking } from '../../core/models';
+import { Notifications } from '../../core/notifications';
 import { Icon } from '../../shared/icon';
 import { Dialogs, Empty, Toasts } from '../../shared/ui';
 import { busType } from './labels';
@@ -31,7 +32,7 @@ const STATES = { pending: 'Waiting for payment', upcoming: 'Confirmed', complete
             <h1>{{ b.trip.from }} {{ 'to' | t }} {{ b.trip.to }}</h1>
             <p class="muted">{{ b.trip.bus.operator }}, {{ busType(b.trip.bus) | t }}, {{ b.trip.bus.number }}</p>
             @if (b.trip.status === 'delayed') {
-              <p class="note"><app-icon name="clock" />{{ 'Running {n} minutes late' | t: { n: b.trip.delayMinutes } }} {{ b.trip.note }}</p>
+              <p class="note"><app-icon name="clock" /><span>{{ 'Running {n} minutes late' | t: { n: b.trip.delayMinutes } }}@if (b.trip.note) {. {{ b.trip.note }}}</span></p>
             }
             <div class="trip-times">
               <div><strong>{{ b.trip.departureAt | when: 'time' }}</strong><small>{{ b.trip.departureAt | when: 'day' }}</small></div>
@@ -73,13 +74,20 @@ const STATES = { pending: 'Waiting for payment', upcoming: 'Confirmed', complete
             <button type="button" class="link-btn push" (click)="cancel(b)">{{ 'Cancel booking' | t }}</button>
           }
         </div>
+        @if (b.state === 'upcoming') {
+          <p class="muted no-print updates">
+            {{ 'Changes and reminders go to {email}.' | t: { email: b.contact.email } }}
+            <a routerLink="/notifications/settings">{{ 'Notification settings' | t }}</a>
+          </p>
+        }
       } @else {
         <p class="loading">{{ 'Loading' | t }}</p>
       }
     </div>
   `,
   styles: `
-    .actions {
+    .actions,
+    .updates {
       margin-top: 1rem;
     }
   `,
@@ -90,6 +98,7 @@ export class BookingPage implements OnInit {
   private readonly toasts = inject(Toasts);
   private readonly errors = inject(Errors);
   private readonly i18n = inject(I18n);
+  private readonly notifications = inject(Notifications);
 
   readonly id = input.required<string>();
   protected readonly busType = busType;
@@ -121,6 +130,7 @@ export class BookingPage implements OnInit {
     try {
       this.booking.set(await this.bookings.cancel(booking.id, answer));
       this.toasts.show('Booking cancelled');
+      void this.notifications.refresh();
     } catch (error) {
       this.toasts.fail(error);
     }
