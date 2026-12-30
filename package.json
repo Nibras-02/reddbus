@@ -1,0 +1,16 @@
+{
+  "name": "reddbus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReddBus: bus tickets and a travel community, built with MongoDB, Express, Angular and Node.js",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "setup": "npm run setup --prefix server",
+    "seed": "npm run seed --prefix server --",
+    "server": "npm run dev --prefix server",
+    "client": "npm start --prefix client",
+    "test": "npm test --prefix server && npm test --prefix client -- --watch=false",
+    "build": "npm run build --prefix client"
+  }
+}

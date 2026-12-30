@@ -1,0 +1,4 @@
+{
+  "^/api/": { "target": "http://localhost:5000", "secure": false },
+  "^/s/[0-9a-f]+": { "target": "http://localhost:5000", "secure": false }
+}

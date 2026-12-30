@@ -1,0 +1,43 @@
+/* Every colour in ReddBus comes from here. A dark theme only has to change these values. */
+:root {
+  color-scheme: light;
+
+  --bg: #f3f3f8;
+  --surface: #ffffff;
+  --surface-2: #f8f8fc;
+  --ink: #241c2e;
+  --muted: #625a70;
+  --line: #dfdde8;
+  --line-strong: #b9b4c8;
+
+  --brand: #c4162f;
+  --brand-hover: #a50f25;
+  --brand-ink: #b01229;
+  --brand-soft: #fce8eb;
+  --on-brand: #ffffff;
+
+  --sun: #f2a71b;
+  --sun-ink: #7a4b00;
+  --sun-soft: #fff1d3;
+
+  --good: #0c7a5b;
+  --good-soft: #def4ec;
+  --link: #2e4fa8;
+  --link-soft: #e6ebfa;
+  --lady: #c23a86;
+  --lady-soft: #fbe4f0;
+
+  --hero: #2b1a35;
+  --hero-2: #55203f;
+  --on-hero: #ffffff;
+  --shade: rgb(30 18 40 / 0.55);
+  --shadow: 0 1px 2px rgb(36 28 46 / 0.06), 0 6px 20px rgb(36 28 46 / 0.07);
+  --shadow-high: 0 20px 60px rgb(36 28 46 / 0.28);
+
+  /* Anek has sister fonts for Hindi, Tamil, Telugu and Malayalam. */
+  --font: 'Anek Latin Variable', 'Anek Latin', 'Noto Sans', system-ui, sans-serif;
+
+  --radius: 14px;
+  --radius-small: 9px;
+  --page: 1140px;
+}
