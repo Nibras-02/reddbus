@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { Errors, Problem } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { I18n, TPipe } from '../../core/i18n';
 
 @Component({
   selector: 'app-register',
@@ -57,6 +57,7 @@ export class RegisterPage {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly errors = inject(Errors);
+  private readonly i18n = inject(I18n);
 
   readonly next = input<string>();
   protected name = '';
@@ -70,7 +71,7 @@ export class RegisterPage {
     this.busy.set(true);
     this.problem.set(null);
     try {
-      const sent = await this.auth.register(this.name, this.email, this.password);
+      const sent = await this.auth.register(this.name, this.email, this.password, this.i18n.lang());
       await this.router.navigate(['/verify'], { queryParams: { sent, next: this.next() }, replaceUrl: true });
     } catch (error) {
       this.problem.set(this.errors.read(error));

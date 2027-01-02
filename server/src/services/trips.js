@@ -1,9 +1,10 @@
-const { Route, Schedule, Trip, City, SeatReservation } = require('../models/transport');
+const { Schedule, Trip, City, SeatReservation } = require('../models/transport');
 const { istDate, istMoment, addDays, weekday, isRealDate, MINUTE } = require('../utils/time');
 const { seatCount, seatLayout, seatPrice } = require('./seats');
+const { findOrOpenRoute } = require('./network');
 const { fail } = require('../utils/http');
 
-const BOOKING_WINDOW_DAYS = 60;
+const BOOKING_WINDOW_DAYS = 90;
 const STOP_GAP = 15 * MINUTE;
 
 function assertBookableDate(date) {
@@ -83,7 +84,7 @@ function describeTrip(trip, taken) {
 
 async function searchTrips(from, to, date) {
   assertBookableDate(date);
-  const route = await Route.findOne({ from, to, active: true });
+  const route = await findOrOpenRoute(from, to);
   if (!route) return { route: null, trips: [] };
   await ensureTrips(route, date);
   const trips = await Trip.find({

@@ -17,6 +17,8 @@ const routeSchema = new Schema(
     distanceKm: { type: Number, required: true },
     durationMin: { type: Number, required: true },
     active: { type: Boolean, default: true },
+    // Added by the app itself when somebody first searched for this pair of cities.
+    auto: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

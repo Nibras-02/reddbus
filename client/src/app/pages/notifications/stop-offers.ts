@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, TPipe } from '../../core/i18n';
 import { Notifications } from '../../core/notifications';
 import { Empty } from '../../shared/ui';
 
@@ -12,11 +12,11 @@ import { Empty } from '../../shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="wrap page narrow">
     @if (done()) {
-      <app-empty icon="circle-check" title="You will not get offers any more" text="Messages about your tickets still reach you.">
+      <app-empty icon="circle-check" heading="You will not get offers any more" text="Messages about your tickets still reach you.">
         <a routerLink="/" class="btn">{{ 'Bus tickets' | t }}</a>
       </app-empty>
     } @else {
-      <app-empty icon="tag" title="Stop offers from ReddBus?" text="Messages about your tickets still reach you.">
+      <app-empty icon="tag" heading="Stop offers from ReddBus?" text="Messages about your tickets still reach you.">
         @if (problem()) {
           <p class="problem" role="alert">{{ problem() }}</p>
         }
@@ -30,14 +30,14 @@ export class StopOffersPage {
   private readonly errors = inject(Errors);
   readonly token = input('');
   protected readonly done = signal(false);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
 
   protected async stop(): Promise<void> {
     try {
       await this.service.stopOffers(this.token());
       this.done.set(true);
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     }
   }
 }

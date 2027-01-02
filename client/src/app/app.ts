@@ -6,11 +6,12 @@ import { Auth } from './core/auth';
 import { TPipe } from './core/i18n';
 import { Notifications } from './core/notifications';
 import { Icon } from './shared/icon';
+import { LanguageMenu } from './shared/language-menu';
 import { Avatar, DialogHost, ToastList } from './shared/ui';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar, ToastList, DialogHost, TPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar, LanguageMenu, ToastList, DialogHost, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="site-header">
@@ -74,6 +75,7 @@ import { Avatar, DialogHost, ToastList } from './shared/ui';
             <a routerLink="/register" class="btn small">{{ 'Sign up' | t }}</a>
           }
         </nav>
+        <app-language-menu />
         @if (auth.user()) {
           <a
             routerLink="/notifications"

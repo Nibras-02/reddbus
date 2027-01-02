@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const { env } = require('../config/env');
+const { TEXTS } = require('../i18n/notifications');
 
 const isConfigured = () => Boolean(env.smtp.user && env.smtp.pass);
 
@@ -58,14 +59,13 @@ async function sendMail({ to, subject, text, html, headers, messageId }) {
  * Sends a 6-digit code. Returns how it was delivered:
  * 'email', 'console' (local computer without email settings) or 'failed'.
  */
-async function sendCode({ to, name, code, purpose }) {
-  const reset = purpose === 'reset';
-  const lead = reset
-    ? 'Use this code to choose a new password:'
-    : 'Use this code to verify your email and join the community:';
+async function sendCode({ to, name, code, purpose, language }) {
+  const words = { ...TEXTS.en.code, ...TEXTS[language]?.code };
+  const [subject, lead] = words[purpose];
+  const hello = words.hello.replace('{name}', name);
 
   if (process.env.NODE_ENV === 'test') {
-    module.exports.outbox.push({ to, code, purpose });
+    module.exports.outbox.push({ to, code, purpose, subject });
     return 'email';
   }
   const showInTerminal = () => {
@@ -76,13 +76,13 @@ async function sendCode({ to, name, code, purpose }) {
   try {
     const result = await sendMail({
       to,
-      subject: reset ? 'Reset your ReddBus password' : 'Verify your ReddBus account',
-      text: `Hello ${name},\n\n${lead}\n\n${code}\n\nThe code works for 15 minutes. If you did not ask for it, ignore this email.\n\nReddBus`,
-      html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#231f20">
+      subject,
+      text: `${hello}\n\n${lead}\n\n${code}\n\n${words.end}\n\nReddBus`,
+      html: `<div style="font-family:'Nirmala UI','Noto Sans',Arial,sans-serif;max-width:480px;margin:auto;color:#231f20">
         <h1 style="color:#c4162f;font-size:24px">ReddBus</h1>
-        <p>Hello ${escapeHtml(name)},</p><p>${lead}</p>
+        <p>${escapeHtml(hello)}</p><p>${lead}</p>
         <p style="font-size:32px;font-weight:bold;letter-spacing:8px">${code}</p>
-        <p>The code works for 15 minutes. If you did not ask for it, ignore this email.</p></div>`,
+        <p>${words.end}</p></div>`,
     });
     if (result === 'sample') return env.isProduction ? 'failed' : showInTerminal();
     return 'email';

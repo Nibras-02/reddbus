@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Auth } from '../../core/auth';
 import { Catalog } from '../../core/catalog';
 import { WhenPipe } from '../../core/dates';
 import { CountPipe, TPipe } from '../../core/i18n';
 import { City, Page } from '../../core/models';
-import { Channel, Delivery, DeliveryStatus, Language } from '../../core/notifications';
+import { Channel, Delivery, DeliveryStatus } from '../../core/notifications';
 import { CityInput } from '../../shared/city-input';
 import { STATUS_NAMES, reasonOf, statusTone } from '../notifications/labels';
 import { AdminTab } from './admin-base';
+
+interface Language {
+  code: string;
+  name: string;
+}
 
 interface Overview {
   ready: Record<Channel, boolean>;
@@ -150,7 +156,7 @@ interface AdminDelivery extends Delivery {
                     <details>
                       <summary>{{ item.log.length | count: '{n} entry' : '{n} entries' }}</summary>
                       @for (entry of item.log; track $index) {
-                        <small class="entry">{{ entry.at | when }}: {{ names[entry.status] | t }}. {{ entry.detail }}</small>
+                        <small class="entry">{{ entry.at | when }}: {{ names[entry.status] | t }}. {{ entry.detail | t }}</small>
                       }
                     </details>
                   }
@@ -207,10 +213,12 @@ export class AdminNotifications extends AdminTab {
   constructor() {
     super();
     const catalog = inject(Catalog);
+    const auth = inject(Auth);
     void this.run(async () => this.cities.set(await catalog.cities()));
     void this.loadOverview();
     effect(() => {
       this.status();
+      auth.user()?.language; // the server writes the titles, so they are fetched again
       untracked(() => void this.loadLog(true));
     });
   }

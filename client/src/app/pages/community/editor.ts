@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Catalog } from '../../core/catalog';
 import { Community, PostDraft } from '../../core/community';
 import { Errors, Problem } from '../../core/errors';
-import { I18n, TPipe } from '../../core/i18n';
+import { I18n, messageSignal, TPipe } from '../../core/i18n';
 import { Board, City, PostKind } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Empty, Toasts, VerifyNote } from '../../shared/ui';
@@ -21,7 +21,7 @@ const MAX_PHOTOS = 4;
       <h1>{{ (id() ? 'Edit your post' : 'Share with other travellers') | t }}</h1>
       <app-verify-note />
       @if (blocked()) {
-        <app-empty icon="pencil" title="This post cannot be edited" [text]="blocked()">
+        <app-empty icon="pencil" heading="This post cannot be edited" [text]="blocked()">
           <a routerLink="/community" class="btn">{{ 'Open the community' | t }}</a>
         </app-empty>
       } @else if (ready()) {
@@ -78,13 +78,13 @@ const MAX_PHOTOS = 4;
               <select class="input" name="from" [attr.aria-label]="'From' | t" [(ngModel)]="fromCity">
                 <option value="">{{ 'From' | t }}</option>
                 @for (city of cities(); track city.name) {
-                  <option [value]="city.name">{{ city.name }}</option>
+                  <option [value]="city.name">{{ city.name | t }}</option>
                 }
               </select>
               <select class="input" name="to" [attr.aria-label]="'To' | t" [(ngModel)]="toCity">
                 <option value="">{{ 'To' | t }}</option>
                 @for (city of cities(); track city.name) {
-                  <option [value]="city.name">{{ city.name }}</option>
+                  <option [value]="city.name">{{ city.name | t }}</option>
                 }
               </select>
             </div>
@@ -153,7 +153,7 @@ export class EditorPage implements OnInit {
     TOPICS.map((topic) => ({ ...topic, boards: this.boards().filter((b) => b.category === topic.id) })),
   );
   protected readonly ready = signal(false);
-  protected readonly blocked = signal('');
+  protected readonly blocked = messageSignal();
   protected readonly busy = signal(false);
   protected readonly uploading = signal(false);
   protected readonly error = signal<Problem | null>(null);
@@ -173,7 +173,7 @@ export class EditorPage implements OnInit {
       const id = this.id();
       if (id) {
         const post = await this.community.post(id);
-        if (!post.mine) return this.blocked.set(this.i18n.t('You can only change your own content'));
+        if (!post.mine) return this.blocked.set(this.i18n.phrase('You can only change your own content'));
         this.kind.set(post.kind);
         this.photos.set(post.photos);
         this.board = post.board?.slug ?? '';
@@ -189,7 +189,7 @@ export class EditorPage implements OnInit {
       }
       this.ready.set(true);
     } catch (error) {
-      this.blocked.set(this.errors.read(error).message);
+      this.blocked.set(this.errors.read(error));
     }
   }
 
@@ -208,10 +208,17 @@ export class EditorPage implements OnInit {
       } catch (error) {
         const problem = this.errors.read(error);
         // Status 0 without a server answer means the browser could not open the file.
-        const message = error instanceof DOMException || error instanceof TypeError
-          ? this.i18n.t('{name} is not a photo that can be opened. Use JPG, PNG or WebP.', { name: file.name })
-          : problem.message;
-        this.error.set({ ...problem, message, field: 'photos' });
+        const unreadable = error instanceof DOMException || error instanceof TypeError;
+        const phrase = unreadable
+          ? this.i18n.phrase('{name} is not a photo that can be opened. Use JPG, PNG or WebP.', { name: file.name })
+          : problem;
+        this.error.set({
+          get message() {
+            return phrase.message;
+          },
+          field: 'photos',
+          status: problem.status,
+        });
       }
     }
     this.uploading.set(false);

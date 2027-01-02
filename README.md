@@ -12,7 +12,7 @@ Made with MongoDB, Express, Angular and Node.js (MEAN).
 
 ## Run it on Windows
 
-You need Node 22.12 or newer (24 is fine) and MongoDB running as a service.
+You need Node 24 and MongoDB running as a service.
 Open the `reddbus` folder in VS Code, then open a terminal in it.
 
 **First time only**
@@ -89,7 +89,7 @@ SMTP_PASS=the 16 letter app password
    Close that terminal afterwards, so later commands use the local database again.
    The live accounts get the passwords from your `server/.env`.
 4. **Vercel.** Import the repository and keep the root folder and all build settings as they are;
-   `vercel.json` sets them. Add these environment variables, then deploy:
+   `vercel.json` sets them. The Node version comes from `package.json`. Add these environment variables, then deploy:
 
    | Name | Value |
    | --- | --- |
@@ -122,8 +122,16 @@ SMTP_PASS=the 16 letter app password
 - **Departures** are created from the timetable when somebody searches a date, so the site never runs out of buses.
 - **Login** uses a cookie that page scripts cannot read.
 - **Photos** are made smaller in the browser and stored in MongoDB, because Vercel has no permanent disk.
-- **Texts** in the website go through the `t` pipe, and colours come from `client/src/styles/tokens.css`,
-  so languages and dark mode can be added without touching every page.
+- **Languages.** English, Hindi, Tamil, Telugu and Malayalam. The English sentence is the key, and the translations
+  are in `client/src/app/i18n/`. Only the chosen language is downloaded. A sentence without a translation is shown in
+  English. The choice is saved in the browser for guests and in the account for members. The server sends its errors
+  as an English sentence with values, so the website translates them like every other text.
+- **One more language.** Copy `client/src/app/i18n/hi.ts`, translate the right side, and add the language to
+  `client/src/app/core/i18n.ts`. For emails and push messages, add it to `server/src/i18n/notifications.js` and
+  `server/src/i18n/cities.js`. The tests tell you which sentence is missing.
+- **Buses for every pair of cities.** The first search between two cities adds their daily buses, for the next 90 days.
+  A route that an admin adds or closes stays as the admin made it.
+- **Colours** come from `client/src/styles/tokens.css`.
 
 ## Credits
 

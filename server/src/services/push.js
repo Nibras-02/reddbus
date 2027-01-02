@@ -1,9 +1,18 @@
 const { env } = require('../config/env');
 const { PushDevice } = require('../models/notifications');
 
-// web-push is loaded only when a push is sent, so a problem with it can never break login or search.
-let webPushModule;
-const getWebPush = async () => (webPushModule ||= await import('web-push').then((m) => m.default || m));
+/**
+ * web-push is an ES module. Some hosts cannot require() one, so it is loaded with import(),
+ * and only when a message goes out: a problem here fails one push message, never a login or a search.
+ */
+let library = null;
+function loadLibrary() {
+  library ??= import('web-push').catch((error) => {
+    library = null; // the next attempt tries again
+    throw error;
+  });
+  return library;
+}
 
 const isConfigured = () => Boolean(env.push.publicKey && env.push.privateKey);
 
@@ -31,7 +40,7 @@ function isPushAddress(endpoint) {
 async function sendToDevice(device, payload, { ttl, urgent }) {
   if (process.env.NODE_ENV === 'test') return module.exports.testSend(device, payload);
   const subject = env.smtp.user ? `mailto:${env.smtp.user}` : 'mailto:admin@reddbus.example';
-  const webPush = await getWebPush();
+  const webPush = await loadLibrary();
   return webPush.sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(payload), {
     vapidDetails: { subject, ...env.push },
     TTL: ttl,
@@ -62,4 +71,4 @@ async function sendToUser(userId, payload, options) {
   return { sent, error };
 }
 
-module.exports = { isConfigured, isPushAddress, sendToUser, testSend: async () => {} };
+module.exports = { isConfigured, isPushAddress, loadLibrary, sendToUser, testSend: async () => {} };

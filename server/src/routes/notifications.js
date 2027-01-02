@@ -2,7 +2,6 @@ const express = require('express');
 const { env } = require('../config/env');
 const User = require('../models/User');
 const { CHANNELS, TOPICS, TYPES, Delivery, Notification, PushDevice } = require('../models/notifications');
-const { LANGUAGES, LANGUAGE_CODES } = require('../i18n/notifications');
 const { requireUser } = require('../middleware/auth');
 const { writeLimiter } = require('../middleware/limits');
 const { readStopOffersToken } = require('../services/messages');
@@ -66,8 +65,12 @@ router.get('/', async (req, res) => {
   });
 });
 
+/** The page asks for this every minute. The language tells it about a change on another device. */
 router.get('/unread', async (req, res) => {
-  res.json({ unread: await Notification.countDocuments({ user: req.user._id, readAt: null }) });
+  res.json({
+    unread: await Notification.countDocuments({ user: req.user._id, readAt: null }),
+    language: req.user.chosenLanguage(),
+  });
 });
 
 router.post('/read', async (req, res) => {
@@ -88,8 +91,6 @@ router.post('/deliveries/:id/retry', writeLimiter, async (req, res) => {
 /* Settings */
 
 const describeSettings = async (user) => ({
-  language: user.language,
-  languages: LANGUAGES,
   email: user.notify.email,
   push: user.notify.push,
   offers: user.notify.offers,
@@ -128,7 +129,6 @@ router.patch('/settings', writeLimiter, async (req, res) => {
   if (Array.isArray(body.reminderHours)) {
     user.notify.reminderHours = notifications.REMINDER_HOURS.filter((h) => body.reminderHours.includes(h));
   }
-  if ('language' in body) user.language = check.oneOf(body.language, LANGUAGE_CODES, 'Language', 'language');
   await user.save();
   res.json(await describeSettings(user));
 });

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from './auth';
+import { Languages } from './languages';
 import { Page } from './models';
 
 export type Channel = 'email' | 'push';
@@ -41,14 +42,7 @@ export interface AppNotification {
   deliveries: Delivery[];
 }
 
-export interface Language {
-  code: string;
-  name: string;
-}
-
 export interface NotificationSettings {
-  language: string;
-  languages: Language[];
   email: boolean;
   push: boolean;
   offers: boolean;
@@ -62,7 +56,7 @@ export interface NotificationSettings {
 }
 
 export type SettingsChange = Partial<
-  Pick<NotificationSettings, 'language' | 'email' | 'push' | 'offers' | 'reminderHours'>
+  Pick<NotificationSettings, 'email' | 'push' | 'offers' | 'reminderHours'>
 > & { topics?: Partial<Record<Topic, Partial<Record<Channel, boolean>>>> };
 
 /** 'home-screen': an iPhone allows push only after the site was added to the Home Screen. */
@@ -75,6 +69,7 @@ const REFRESH_EVERY = 60_000;
 export class Notifications {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(Auth);
+  private readonly languages = inject(Languages);
 
   readonly unread = signal(0);
   /** Goes up when a push message arrives while a tab is open. */
@@ -104,7 +99,10 @@ export class Notifications {
   async refresh(): Promise<void> {
     if (!this.auth.user()) return;
     try {
-      this.unread.set((await this.get<{ unread: number }>('unread')).unread);
+      const version = this.languages.version();
+      const { unread, language } = await this.get<{ unread: number; language: string | null }>('unread');
+      this.unread.set(unread);
+      await this.languages.changedElsewhere(language, version);
     } catch {
       // The bell keeps its last number. The next try comes in a minute.
     }

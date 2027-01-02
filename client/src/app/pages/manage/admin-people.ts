@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { MoneyPipe, WhenPipe } from '../../core/dates';
-import { TPipe } from '../../core/i18n';
+import { RoutePipe, TPipe } from '../../core/i18n';
 import { BoardCategory, Page, Role, User } from '../../core/models';
 import { TOPICS } from '../community/labels';
 import { AdminTab } from './admin-base';
@@ -75,7 +75,7 @@ interface AdminBooking {
 
 @Component({
   selector: 'app-admin-bookings',
-  imports: [TPipe, MoneyPipe, WhenPipe],
+  imports: [TPipe, RoutePipe, MoneyPipe, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (problem()) {
@@ -89,7 +89,7 @@ interface AdminBooking {
             <tr>
               <td>{{ b.reference }}</td>
               <td>{{ b.customer?.name }}<br /><small class="muted">{{ b.customer?.email }}</small></td>
-              <td>{{ b.from }} {{ 'to' | t }} {{ b.to }}<br /><small class="muted">{{ b.departureAt | when }}, {{ b.operator }}</small></td>
+              <td>{{ b | route }}<br /><small class="muted">{{ b.departureAt | when }}, {{ b.operator }}</small></td>
               <td>{{ b.seats.join(', ') }}</td>
               <td>{{ b.total | money }}@if (b.refund) {<br /><small class="muted">{{ 'Refund {amount}' | t: { amount: (b.refund | money) } }}</small>}</td>
               <td><span class="tag" [class.good]="b.status === 'confirmed'" [class.brand]="b.status === 'cancelled'">{{ (b.status === 'confirmed' ? 'Confirmed' : 'Cancelled') | t }}</span></td>
@@ -244,7 +244,7 @@ interface AdminBoard {
           <tbody>
             @for (board of boards(); track board._id) {
               <tr [class.muted]="!board.active">
-                <td>{{ board.name }}<br /><small class="muted">{{ board.description }}</small></td>
+                <td>{{ board.name | t }}<br /><small class="muted">{{ board.description | t }}</small></td>
                 <td>{{ topicName(board.category) | t }}</td>
                 <td>
                   <span class="row">

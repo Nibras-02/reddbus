@@ -3,7 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { CountPipe, TPipe } from '../../core/i18n';
+import { CountPipe, I18n, LANGUAGES, TPipe, messageSignal } from '../../core/i18n';
+import { Languages } from '../../core/languages';
 import { Channel, NotificationSettings, Notifications, SettingsChange, Topic } from '../../core/notifications';
 import { Icon } from '../../shared/icon';
 import { Toasts } from '../../shared/ui';
@@ -129,13 +130,13 @@ import { TOPICS } from './labels';
 
       <section class="card">
         <label class="field">
-          <span>{{ 'Language of notifications' | t }}</span>
-          <select name="language" [ngModel]="s.language" (ngModelChange)="save({ language: $event })">
-            @for (language of s.languages; track language.code) {
+          <span>{{ 'Language' | t }}</span>
+          <select name="language" [ngModel]="i18n.lang()" (ngModelChange)="chooseLanguage($event)">
+            @for (language of languageList; track language.code) {
               <option [value]="language.code" [attr.lang]="language.code">{{ language.name }}</option>
             }
           </select>
-          <small>{{ 'Used for emails, push messages and your history.' | t }}</small>
+          <small>{{ 'For the whole website, your emails and push messages, on every device where you log in.' | t }}</small>
         </label>
       </section>
 
@@ -155,13 +156,17 @@ export class NotificationSettingsPage {
   private readonly errors = inject(Errors);
   private readonly toasts = inject(Toasts);
 
+  private readonly languages = inject(Languages);
+  protected readonly i18n = inject(I18n);
+
+  protected readonly languageList = LANGUAGES;
   protected readonly topics = TOPICS;
   protected readonly channels: Channel[] = ['email', 'push'];
   protected readonly support = this.service.pushSupport();
   protected readonly settings = signal<NotificationSettings | null>(null);
   protected readonly endpoint = signal('');
   protected readonly blocked = signal(this.support === 'blocked');
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly busy = signal(false);
   protected readonly connected = computed(() =>
     Boolean(this.settings()?.devices.some((device) => device.endpoint === this.endpoint())),
@@ -176,7 +181,16 @@ export class NotificationSettingsPage {
       this.endpoint.set(await this.service.thisDevice().catch(() => ''));
       this.settings.set(await this.service.settings());
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
+    }
+  }
+
+  protected async chooseLanguage(code: string): Promise<void> {
+    try {
+      await this.languages.choose(code);
+      this.toasts.show('Saved');
+    } catch (error) {
+      this.toasts.fail(error);
     }
   }
 

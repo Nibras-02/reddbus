@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Bookings } from '../../core/bookings';
 import { DurationPipe, MoneyPipe, WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { I18n, TPipe } from '../../core/i18n';
+import { I18n, messageSignal, RoutePipe, TPipe } from '../../core/i18n';
 import { Booking } from '../../core/models';
 import { Notifications } from '../../core/notifications';
 import { Icon } from '../../shared/icon';
@@ -14,12 +14,12 @@ const STATES = { pending: 'Waiting for payment', upcoming: 'Confirmed', complete
 
 @Component({
   selector: 'app-booking',
-  imports: [RouterLink, Icon, Empty, TPipe, WhenPipe, DurationPipe, MoneyPipe],
+  imports: [RouterLink, Icon, Empty, TPipe, RoutePipe, WhenPipe, DurationPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap page narrow">
       @if (problem()) {
-        <app-empty icon="ticket" title="This ticket could not be opened" [text]="problem()">
+        <app-empty icon="ticket" heading="This ticket could not be opened" [text]="problem()">
           <a routerLink="/trips" class="btn">{{ 'My trips' | t }}</a>
         </app-empty>
       } @else if (booking(); as b) {
@@ -29,7 +29,7 @@ const STATES = { pending: 'Waiting for payment', upcoming: 'Confirmed', complete
             <span class="tag" [class.good]="b.state === 'upcoming'" [class.brand]="b.state === 'cancelled'">{{ states[b.state] | t }}</span>
           </header>
           <div class="ticket-body stack">
-            <h1>{{ b.trip.from }} {{ 'to' | t }} {{ b.trip.to }}</h1>
+            <h1>{{ b.trip | route }}</h1>
             <p class="muted">{{ b.trip.bus.operator }}, {{ busType(b.trip.bus) | t }}, {{ b.trip.bus.number }}</p>
             @if (b.trip.status === 'delayed') {
               <p class="note"><app-icon name="clock" /><span>{{ 'Running {n} minutes late' | t: { n: b.trip.delayMinutes } }}@if (b.trip.note) {. {{ b.trip.note }}}</span></p>
@@ -104,13 +104,13 @@ export class BookingPage implements OnInit {
   protected readonly busType = busType;
   protected readonly states = STATES;
   protected readonly booking = signal<Booking | null>(null);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
 
   async ngOnInit(): Promise<void> {
     try {
       this.booking.set(await this.bookings.get(this.id()));
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     }
   }
 

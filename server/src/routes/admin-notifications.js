@@ -82,7 +82,7 @@ router.get('/deliveries', async (req, res) => {
     items: items.map((d) => ({
       ...notifications.describeDelivery(d),
       member: d.user?.name || '',
-      title: d.notification ? describe(d.notification).title : '',
+      title: d.notification ? describe(d.notification, req.user.language).title : '',
       log: d.log,
       createdAt: d.createdAt,
     })),

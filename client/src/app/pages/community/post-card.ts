@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { Community } from '../../core/community';
 import { AgoPipe } from '../../core/dates';
-import { TPipe } from '../../core/i18n';
+import { RoutePipe, TPipe } from '../../core/i18n';
 import { Post } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Author, Dialogs, Toasts } from '../../shared/ui';
@@ -12,7 +12,7 @@ import { KINDS, STATUS_TEXT } from './labels';
 /** One post, short in lists and complete on its own page. */
 @Component({
   selector: 'app-post-card',
-  imports: [RouterLink, Icon, Author, TPipe, AgoPipe],
+  imports: [RouterLink, Icon, Author, TPipe, RoutePipe, AgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = view();
@@ -36,7 +36,7 @@ import { KINDS, STATUS_TEXT } from './labels';
           }
           @if (p.from) {
             <a class="tag link" routerLink="/search" [queryParams]="{ from: p.from, to: p.to }" [title]="'See buses on this route' | t">
-              <app-icon name="bus" />{{ p.from }} {{ 'to' | t }} {{ p.to }}
+              <app-icon name="bus" />{{ p | route }}
             </a>
           }
           @if (p.featured) {

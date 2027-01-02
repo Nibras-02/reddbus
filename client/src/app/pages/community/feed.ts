@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Community } from '../../core/community';
 import { Errors } from '../../core/errors';
-import { CountPipe, TPipe } from '../../core/i18n';
+import { CountPipe, messageSignal, TPipe } from '../../core/i18n';
 import { Board, Highlights, Post } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Author, Empty, VerifyNote } from '../../shared/ui';
@@ -82,14 +82,14 @@ import { PostCard } from './post-card';
           </div>
 
           @if (problem()) {
-            <app-empty icon="triangle-alert" title="The posts could not be loaded" [text]="problem()" />
+            <app-empty icon="triangle-alert" heading="The posts could not be loaded" [text]="problem()" />
           } @else if (!posts()) {
             <p class="loading">{{ 'Loading' | t }}</p>
           } @else {
             @for (post of posts(); track post.id) {
               <app-post-card [post]="post" [eager]="$first" (gone)="drop(post.id)" />
             } @empty {
-              <app-empty icon="message-square-text" title="No posts here yet" text="Start the conversation with your own story, tip or question.">
+              <app-empty icon="message-square-text" heading="No posts here yet" text="Start the conversation with your own story, tip or question.">
                 <a class="btn" routerLink="/community/new" [queryParams]="{ board: board() }">{{ 'Write a post' | t }}</a>
               </app-empty>
             }
@@ -197,7 +197,7 @@ export class FeedPage {
   protected readonly posts = signal<Post[] | null>(null);
   protected readonly hasMore = signal(false);
   protected readonly loadingMore = signal(false);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly showBoards = signal(false);
   private page = 1;
 
@@ -223,7 +223,7 @@ export class FeedPage {
       let current = true;
       onCleanup(() => (current = false));
       this.posts.set(null);
-      this.problem.set('');
+      this.problem.set(null);
       this.showBoards.set(false);
       this.page = 1;
       this.community.posts(filter).then(
@@ -232,7 +232,7 @@ export class FeedPage {
           this.posts.set(page.items);
           this.hasMore.set(page.hasMore);
         },
-        (error) => current && this.problem.set(this.errors.read(error).message),
+        (error) => current && this.problem.set(this.errors.read(error)),
       );
     });
   }
@@ -254,7 +254,7 @@ export class FeedPage {
       this.posts.update((list) => [...list!, ...page.items.filter((p) => !known.has(p.id))]);
       this.hasMore.set(page.hasMore);
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     } finally {
       this.loadingMore.set(false);
     }

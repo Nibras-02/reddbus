@@ -6,7 +6,7 @@ import { BookingRequest, Bookings } from '../../core/bookings';
 import { Catalog } from '../../core/catalog';
 import { DurationPipe, MoneyPipe, WhenPipe } from '../../core/dates';
 import { Errors, Problem } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, RoutePipe, TPipe } from '../../core/i18n';
 import { Passenger, Seat, TripDetails } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Empty, Toasts } from '../../shared/ui';
@@ -17,19 +17,19 @@ const DRAFT = 'reddbus-draft';
 
 @Component({
   selector: 'app-trip',
-  imports: [FormsModule, RouterLink, Icon, Empty, TPipe, WhenPipe, DurationPipe, MoneyPipe],
+  imports: [FormsModule, RouterLink, Icon, Empty, TPipe, RoutePipe, WhenPipe, DurationPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap page">
       @if (problem()) {
-        <app-empty title="This bus could not be opened" [text]="problem()">
+        <app-empty heading="This bus could not be opened" [text]="problem()">
           <a routerLink="/" class="btn">{{ 'Search buses' | t }}</a>
         </app-empty>
       } @else if (trip(); as trip) {
         <a routerLink="/search" [queryParams]="{ from: trip.from, to: trip.to, date: trip.date }" class="row">
           <app-icon name="arrow-left" />{{ 'All buses' | t }}
         </a>
-        <h1>{{ trip.bus.operator }}, {{ trip.from }} {{ 'to' | t }} {{ trip.to }}</h1>
+        <h1>{{ trip.bus.operator }}, {{ trip | route }}</h1>
         <p class="muted">
           {{ trip.departureAt | when }}, {{ busType(trip.bus) | t }}, {{ trip.durationMin | duration }}
         </p>
@@ -222,7 +222,7 @@ export class TripPage {
   protected readonly max = MAX_SEATS;
   protected readonly busType = busType;
   protected readonly trip = signal<TripDetails | null>(null);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly error = signal<Problem | null>(null);
   protected readonly busy = signal(false);
   protected readonly step = signal<'seats' | 'details'>('seats');
@@ -266,7 +266,7 @@ export class TripPage {
       const free = new Set(trip.seats.filter((s) => !s.taken).map((s) => s.id));
       this.chosen.update((list) => list.filter((seat) => free.has(seat)));
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     }
   }
 

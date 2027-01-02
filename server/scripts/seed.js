@@ -14,13 +14,13 @@ const User = require('../src/models/User');
 const { Board, Comment, Like, Photo, Post } = require('../src/models/community');
 const { Booking, Bus, City, Route, Schedule, Trip } = require('../src/models/transport');
 const { refreshPost } = require('../src/services/community');
+const { OPERATORS, roundFare, servicesFor } = require('../src/services/network');
 const { newReference } = require('../src/services/bookings');
 const { DAY, HOUR, MINUTE, addDays, istDate, istMoment } = require('../src/utils/time');
 const data = require('./seed-data');
 const photoCredits = require('./photos/credits.json');
 
 const ago = (days, hours = 0) => new Date(Date.now() - days * DAY - hours * HOUR);
-const roundFare = (fare) => Math.round(fare / 10) * 10;
 
 async function seedTransport() {
   await City.bulkWrite(
@@ -36,14 +36,11 @@ async function seedTransport() {
       await Route.create({ from: a, to: b, distanceKm, durationMin }),
       await Route.create({ from: b, to: a, distanceKm, durationMin }),
     ];
-    // Short routes have no sleeper buses. Every route gets at least three departures.
-    const services = data.services.filter(([, kind]) => durationMin > 300 || kind !== 'sleeper');
-    const short = durationMin <= 300 ? [['17:45', 'seater', true, 1.05, ['charging', 'water']]] : [];
-    for (const [i, [departureTime, kind, ac, factor, amenities]] of [...services, ...short].entries()) {
+    for (const [i, [departureTime, kind, ac, factor, amenities]] of servicesFor(durationMin).entries()) {
       for (const route of pair) {
         busNumber += 7;
         const bus = await Bus.create({
-          operator: data.operators[(index + i) % data.operators.length],
+          operator: OPERATORS[(index + i) % OPERATORS.length],
           number: `${data.plates[a] || 'KA01'} ${'ABCDEFGH'[index % 8]}${busNumber}`,
           kind,
           ac,

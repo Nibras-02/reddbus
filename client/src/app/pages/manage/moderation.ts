@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { AgoPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, TPipe } from '../../core/i18n';
 import { LogEntry, Moderation, ModerationAction, QueueItem, RemovedItem } from '../../core/moderation';
 import { Icon } from '../../shared/icon';
 import { Author, Dialogs, Empty, Toasts } from '../../shared/ui';
@@ -41,7 +41,7 @@ const ACTIONS: Record<string, string> = {
       </div>
 
       @if (problem()) {
-        <app-empty icon="triangle-alert" title="This list could not be loaded" [text]="problem()" />
+        <app-empty icon="triangle-alert" heading="This list could not be loaded" [text]="problem()" />
       } @else if (loading()) {
         <p class="loading">{{ 'Loading' | t }}</p>
       } @else {
@@ -84,7 +84,7 @@ const ACTIONS: Record<string, string> = {
                 </div>
               </article>
             } @empty {
-              <app-empty icon="shield-check" title="Nothing to review" text="Reported posts and comments show up here." />
+              <app-empty icon="shield-check" heading="Nothing to review" text="Reported posts and comments show up here." />
             }
           }
           @case ('removed') {
@@ -101,7 +101,7 @@ const ACTIONS: Record<string, string> = {
                 </div>
               </article>
             } @empty {
-              <app-empty icon="trash-2" title="Nothing has been removed" />
+              <app-empty icon="trash-2" heading="Nothing has been removed" />
             }
           }
           @case ('log') {
@@ -116,7 +116,7 @@ const ACTIONS: Record<string, string> = {
                       <td>{{ entry.at | ago }}</td>
                       <td>{{ entry.moderator }}</td>
                       <td>{{ actions[entry.action] | t }}</td>
-                      <td>{{ entry.label }}@if (entry.reason) {<br /><small class="muted">{{ entry.reason }}</small>}</td>
+                      <td>{{ entry.label }}@if (entry.reason) {<br /><small class="muted">{{ entry.reason | t }}</small>}</td>
                     </tr>
                   } @empty {
                     <tr><td colspan="4" class="muted">{{ 'No decisions yet' | t }}</td></tr>
@@ -153,7 +153,7 @@ export class ModerationPage {
   protected readonly removed = signal<RemovedItem[]>([]);
   protected readonly log = signal<LogEntry[]>([]);
   protected readonly loading = signal(true);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
 
   constructor() {
     effect(() => void this.load(this.tab()));
@@ -161,13 +161,13 @@ export class ModerationPage {
 
   private async load(tab: string): Promise<void> {
     this.loading.set(true);
-    this.problem.set('');
+    this.problem.set(null);
     try {
       if (tab === 'queue') this.queue.set(await this.moderation.queue());
       else if (tab === 'removed') this.removed.set(await this.moderation.removed());
       else this.log.set((await this.moderation.log()).items);
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     } finally {
       this.loading.set(false);
     }

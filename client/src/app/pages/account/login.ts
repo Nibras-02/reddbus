@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth, safeNext } from '../../core/auth';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, TPipe } from '../../core/i18n';
 
 @Component({
   selector: 'app-login',
@@ -46,18 +46,18 @@ export class LoginPage {
   readonly next = input<string>();
   protected email = '';
   protected password = '';
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly busy = signal(false);
 
   protected async submit(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    this.problem.set('');
+    this.problem.set(null);
     try {
       await this.auth.login(this.email, this.password);
       await this.router.navigateByUrl(safeNext(this.next()), { replaceUrl: true });
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     } finally {
       this.busy.set(false);
     }

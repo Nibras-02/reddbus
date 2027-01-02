@@ -21,21 +21,14 @@ const POPULAR = ['Bengaluru-Chennai', 'Mumbai-Goa', 'Delhi-Manali', 'Kochi-Munna
         <h1>{{ 'Book the bus. Share the journey.' | t }}</h1>
         <p>{{ 'Find a seat on buses across India, and read what other travellers saw on the way.' | t }}</p>
       </div>
-      <svg class="hero-road" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path d="M0 96 C200 40 320 104 520 78 S860 22 1200 84 V150 H0Z" fill="#fff" opacity=".07" />
-        <path d="M0 122 C260 84 420 128 700 110 S1020 84 1200 116 V150 H0Z" fill="#fff" opacity=".08" />
-        <g transform="translate(905 2) scale(.72)">
-          <rect width="205" height="66" rx="11" fill="#e2304a" />
-          <rect y="45" width="205" height="6" fill="#f2a71b" />
-          <g fill="#ffe9b8">
-            <rect x="12" y="13" width="24" height="21" rx="4" /><rect x="42" y="13" width="24" height="21" rx="4" />
-            <rect x="72" y="13" width="24" height="21" rx="4" /><rect x="102" y="13" width="24" height="21" rx="4" />
-            <rect x="132" y="13" width="24" height="21" rx="4" /><rect x="164" y="13" width="32" height="26" rx="4" />
-          </g>
-          <circle cx="46" cy="68" r="14" fill="#160c1d" /><circle cx="46" cy="68" r="5" fill="#cfc8d6" />
-          <circle cx="160" cy="68" r="14" fill="#160c1d" /><circle cx="160" cy="68" r="5" fill="#cfc8d6" />
-        </g>
+      <svg class="hero-hills" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 150 C180 70 330 96 520 128 S860 40 1090 92 S1430 150 1600 78 V260 H0Z" fill="#fff" opacity=".045" />
+        <path d="M0 196 C240 128 460 176 700 170 S1100 116 1330 158 S1520 178 1600 150 V260 H0Z" fill="#fff" opacity=".05" />
       </svg>
+      <div class="hero-road" aria-hidden="true"></div>
+      <div class="wrap hero-stage">
+        <img class="hero-bus" src="hero-bus.svg" [alt]="'A red ReddBus coach' | t" width="960" height="330" fetchpriority="high" />
+      </div>
     </section>
     <div class="wrap"><app-search-form /></div>
 
@@ -49,7 +42,7 @@ const POPULAR = ['Bengaluru-Chennai', 'Mumbai-Goa', 'Delhi-Manali', 'Kochi-Munna
           <div class="route-grid">
             @for (route of routes(); track route.id) {
               <a class="route-link" routerLink="/search" [queryParams]="{ from: route.from, to: route.to, date: tomorrow }">
-                <strong>{{ route.from }}<app-icon name="arrow-right" />{{ route.to }}</strong>
+                <strong>{{ route.from | t }}<app-icon name="arrow-right" />{{ route.to | t }}</strong>
                 <span class="price">{{ route.fareFrom ?? 0 | money }}</span>
                 <small>{{ route.durationMin | duration }}, {{ '{n} buses a day' | t: { n: route.buses } }}</small>
               </a>

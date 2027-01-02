@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const { LANGUAGE_CODES } = require('../i18n/notifications');
 const check = require('../utils/validate');
 const { fail } = require('../utils/http');
 const { startSession, endSession, requireUser } = require('../middleware/auth');
@@ -20,7 +21,9 @@ router.post('/register', authLimiter, async (req, res) => {
   if (await User.exists({ email })) {
     fail(409, 'An account with this email already exists', { field: 'email' });
   }
-  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, ROUNDS) });
+  // The page sends the language that the person sees, so the first email is already in it.
+  const chosen = LANGUAGE_CODES.includes(body.language) && { language: body.language, languageChosen: true };
+  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, ROUNDS), ...chosen });
   const delivery = await issueCode(user, 'verify');
   startSession(res, user);
   res.status(201).json({ user: user.toPrivate(), delivery });
@@ -51,6 +54,10 @@ router.patch('/me', requireUser, async (req, res) => {
   if ('bio' in body) req.user.bio = check.text(body.bio, 'Bio', { max: 240, optional: true, field: 'bio' });
   if ('homeCity' in body) {
     req.user.homeCity = check.text(body.homeCity, 'Home city', { max: 60, optional: true, field: 'homeCity' });
+  }
+  if ('language' in body) {
+    req.user.language = check.oneOf(body.language, LANGUAGE_CODES, 'Language', 'language');
+    req.user.languageChosen = true;
   }
   if ('phone' in body) req.user.phone = body.phone ? check.phone(body.phone) : '';
   await req.user.save();

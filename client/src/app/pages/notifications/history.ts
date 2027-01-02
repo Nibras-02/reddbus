@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../core/auth';
 import { AgoPipe, WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, TPipe } from '../../core/i18n';
 import { AppNotification, Delivery, Notifications } from '../../core/notifications';
 import { Icon } from '../../shared/icon';
 import { Empty, Toasts } from '../../shared/ui';
@@ -46,7 +47,7 @@ import { TOPICS, topicIcon } from './labels';
       </div>
 
       @if (problem()) {
-        <app-empty icon="triangle-alert" title="The notifications could not be loaded" [text]="problem()" />
+        <app-empty icon="triangle-alert" heading="The notifications could not be loaded" [text]="problem()" />
       } @else if (!list()) {
         <p class="loading">{{ 'Loading' | t }}</p>
       } @else {
@@ -72,7 +73,7 @@ import { TOPICS, topicIcon } from './labels';
               </div>
             </li>
           } @empty {
-            <app-empty icon="bell" [title]="show() === 'unread' ? 'Nothing unread' : 'No notifications yet'" text="Tickets, delays and reminders will appear here." />
+            <app-empty icon="bell" [heading]="show() === 'unread' ? 'Nothing unread' : 'No notifications yet'" text="Tickets, delays and reminders will appear here." />
           }
         </ul>
         @if (hasMore()) {
@@ -84,6 +85,7 @@ import { TOPICS, topicIcon } from './labels';
 })
 export class NotificationsPage {
   protected readonly service = inject(Notifications);
+  private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly errors = inject(Errors);
   private readonly toasts = inject(Toasts);
@@ -94,7 +96,7 @@ export class NotificationsPage {
   protected readonly icon = topicIcon;
   protected readonly list = signal<AppNotification[] | null>(null);
   protected readonly hasMore = signal(false);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   private page = 0;
   private request = 0;
 
@@ -103,6 +105,7 @@ export class NotificationsPage {
       this.show();
       this.topic();
       this.service.arrived();
+      this.auth.user()?.language; // the server writes these texts, so they are fetched again
       untracked(() => void this.load(true));
     });
   }
@@ -114,7 +117,7 @@ export class NotificationsPage {
       const result = await this.service.list(page, { unread: this.show() === 'unread', topic: this.topic() });
       if (request !== this.request) return; // a newer filter was chosen meanwhile
       this.page = page;
-      this.problem.set('');
+      this.problem.set(null);
       this.hasMore.set(result.hasMore);
       this.list.update((list) => {
         const kept = fresh ? [] : (list ?? []);
@@ -122,7 +125,7 @@ export class NotificationsPage {
         return [...kept, ...result.items.filter((n) => !known.has(n.id))];
       });
     } catch (error) {
-      if (request === this.request) this.problem.set(this.errors.read(error).message);
+      if (request === this.request) this.problem.set(this.errors.read(error));
     }
   }
 

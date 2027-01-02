@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { env } = require('../config/env');
 const { TEXTS } = require('../i18n/notifications');
+const { cityName } = require('../i18n/cities');
 const { TYPES } = require('../models/notifications');
 const { escapeHtml } = require('./mailer');
 
@@ -22,6 +23,8 @@ const formatMoney = (rupees, language) => `₹${Number(rupees).toLocaleString(`$
 function readable(params, language) {
   return {
     ...params,
+    from: cityName(params.from, language),
+    to: cityName(params.to, language),
     when: params.when && formatWhen(params.when, language),
     before: params.before && formatWhen(params.before, language),
     refund: params.refund !== undefined && formatMoney(params.refund, language),
@@ -67,7 +70,7 @@ function buildEmail(notification, user) {
 
   const rows = [
     ['reference', params.reference],
-    ['route', params.from && `${params.from} - ${params.to}`],
+    ['route', params.from && `${values.from} - ${values.to}`],
     ['bus', params.operator && `${params.operator}, ${params.busNumber}`],
     ['boarding', params.boarding && `${params.boarding}, ${values.when}`],
     ['before', values.before],

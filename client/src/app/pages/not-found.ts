@@ -8,7 +8,7 @@ import { Empty } from '../shared/ui';
   imports: [Empty, RouterLink, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="wrap page narrow">
-    <app-empty icon="route" title="This stop does not exist" text="The page may have moved, or the link has a mistake.">
+    <app-empty icon="route" heading="This stop does not exist" text="The page may have moved, or the link has a mistake.">
       <a routerLink="/" class="btn">{{ 'Go to the start page' | t }}</a>
     </app-empty>
   </div>`,

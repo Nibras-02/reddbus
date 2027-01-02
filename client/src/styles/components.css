@@ -604,6 +604,7 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
@@ -767,4 +768,80 @@ th {
   border: 0;
   background: none;
   color: inherit;
+}
+
+/* Language selector */
+.language-menu {
+  flex: none;
+}
+
+.language-menu .menu-button {
+  white-space: nowrap;
+}
+
+.language-menu .language-arrow {
+  font-size: 0.9em;
+}
+
+.language-menu .menu-panel {
+  min-width: 190px;
+}
+
+.language-menu .menu-panel button {
+  justify-content: space-between;
+}
+
+.language-menu .menu-panel [aria-pressed='true'] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  .language-menu {
+    margin-left: auto;
+  }
+
+  .language-menu ~ .bell {
+    margin-left: 0;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+  }
+
+  .site-header .nav-toggle {
+    order: 1;
+    margin-left: 0;
+  }
+
+  .language-menu .menu-panel {
+    position: absolute;
+    border: 1px solid var(--line);
+    padding: 0.4rem;
+    box-shadow: var(--shadow-high);
+  }
+}
+
+/* A phone has no room for the name beside the bell. The list still shows all names. */
+@media (max-width: 430px) {
+  .language-menu:has(~ .bell) .language-name {
+    display: none;
+  }
+
+  /* Long words of some languages need a second line. */
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .tag {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+td select.input {
+  width: max-content;
 }

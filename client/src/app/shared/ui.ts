@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Auth } from '../core/auth';
 import { Community } from '../core/community';
 import { Errors } from '../core/errors';
-import { TPipe, I18n, Params } from '../core/i18n';
+import { I18n, Params, Phrase, TPipe, messageSignal } from '../core/i18n';
 import { Member } from '../core/models';
 import { Icon } from './icon';
 import { IconName } from './icons';
@@ -15,24 +15,24 @@ import { IconName } from './icons';
 export class Toasts {
   private readonly i18n = inject(I18n);
   private readonly errors = inject(Errors);
-  readonly items = signal<{ id: number; text: string; bad: boolean }[]>([]);
+  readonly items = signal<{ id: number; phrase: Phrase; bad: boolean }[]>([]);
   private nextId = 1;
 
   show(text: string, params?: Params): void {
-    this.add(this.i18n.t(text, params), false);
+    this.add(this.i18n.phrase(text, params), false);
   }
 
   fail(error: unknown): void {
-    this.add(this.errors.read(error).message, true);
+    this.add(this.errors.read(error), true);
   }
 
   dismiss(id: number): void {
     this.items.update((list) => list.filter((item) => item.id !== id));
   }
 
-  private add(text: string, bad: boolean): void {
+  private add(phrase: Phrase, bad: boolean): void {
     const id = this.nextId++;
-    this.items.update((list) => [...list.slice(-2), { id, text, bad }]);
+    this.items.update((list) => [...list.slice(-2), { id, phrase, bad }]);
     setTimeout(() => this.dismiss(id), bad ? 7000 : 4000);
   }
 }
@@ -45,7 +45,7 @@ export class Toasts {
     @for (item of toasts.items(); track item.id) {
       <div class="toast" [class.bad]="item.bad">
         <app-icon [name]="item.bad ? 'triangle-alert' : 'circle-check'" />
-        <span>{{ item.text }}</span>
+        <span>{{ item.phrase.message }}</span>
         <button type="button" (click)="toasts.dismiss(item.id)" [attr.aria-label]="'Close' | t">
           <app-icon name="x" />
         </button>
@@ -187,7 +187,7 @@ export class DialogHost {
 
   protected text = '';
   protected reason = '';
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly busy = signal(false);
   protected readonly copied = signal(false);
   protected readonly canUseDevice = 'share' in navigator;
@@ -215,7 +215,7 @@ export class DialogHost {
       if (open && !element.open) {
         this.text = '';
         this.reason = '';
-        this.problem.set('');
+        this.problem.set(null);
         this.copied.set(false);
         element.showModal();
       }
@@ -237,7 +237,7 @@ export class DialogHost {
   protected answer(): void {
     const ask = this.dialogs.ask()!;
     if (ask.inputRequired && this.text.trim().length < 5) {
-      this.problem.set(this.i18n.t('Write at least 5 characters'));
+      this.problem.set(this.i18n.phrase('Write at least 5 characters'));
       return;
     }
     this.dialogs.ask.set(null);
@@ -316,7 +316,7 @@ export class DialogHost {
   protected async sendReport(): Promise<void> {
     const target = this.dialogs.report()!;
     if (!this.reason) {
-      this.problem.set(this.i18n.t('Choose a reason'));
+      this.problem.set(this.i18n.phrase('Choose a reason'));
       return;
     }
     this.busy.set(true);
@@ -326,7 +326,7 @@ export class DialogHost {
       this.toasts.show('Thank you. A moderator will look at it.');
       target.done(hidden);
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     } finally {
       this.busy.set(false);
     }
@@ -387,13 +387,13 @@ export class Author {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'empty' },
   template: `<app-icon [name]="icon()" />
-    <h2>{{ title() | t }}</h2>
+    <h2>{{ heading() | t }}</h2>
     <p>{{ text() | t }}</p>
     <ng-content />`,
 })
 export class Empty {
   readonly icon = input<IconName>('bus');
-  readonly title = input.required<string>();
+  readonly heading = input.required<string>();
   readonly text = input('');
 }
 

@@ -4,19 +4,19 @@ import { Router, RouterLink } from '@angular/router';
 import { Bookings } from '../../core/bookings';
 import { MoneyPipe, WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, RoutePipe, TPipe } from '../../core/i18n';
 import { Booking } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Empty, Toasts } from '../../shared/ui';
 
 @Component({
   selector: 'app-pay',
-  imports: [FormsModule, RouterLink, Icon, Empty, TPipe, WhenPipe, MoneyPipe],
+  imports: [FormsModule, RouterLink, Icon, Empty, TPipe, RoutePipe, WhenPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap page">
       @if (problem() || secondsLeft() === 0) {
-        <app-empty icon="clock" title="These seats are no longer held for you" [text]="problem()">
+        <app-empty icon="clock" heading="These seats are no longer held for you" [text]="problem()">
           @if (booking(); as b) {
             <a [routerLink]="['/trip', b.trip.id]" class="btn">{{ 'Choose seats again' | t }}</a>
           } @else {
@@ -48,7 +48,7 @@ import { Empty, Toasts } from '../../shared/ui';
             <button class="btn wide" [disabled]="busy()">{{ 'Pay' | t }} {{ b.total | money }}</button>
           </form>
           <aside class="card summary">
-            <h2>{{ b.trip.from }} {{ 'to' | t }} {{ b.trip.to }}</h2>
+            <h2>{{ b.trip | route }}</h2>
             <p class="muted">{{ b.trip.bus.operator }}, {{ b.trip.departureAt | when }}</p>
             <p>{{ 'Boarding at {place}' | t: { place: b.boarding.name } }}</p>
             <div class="lines">
@@ -82,8 +82,8 @@ export class PayPage implements OnInit {
 
   readonly id = input.required<string>();
   protected readonly booking = signal<Booking | null>(null);
-  protected readonly problem = signal('');
-  protected readonly error = signal('');
+  protected readonly problem = messageSignal();
+  protected readonly error = messageSignal();
   protected readonly busy = signal(false);
   protected readonly secondsLeft = signal(-1);
   protected readonly clock = computed(() => {
@@ -113,7 +113,7 @@ export class PayPage implements OnInit {
       if (booking.state === 'expired') this.secondsLeft.set(0);
       this.tick();
     } catch (error) {
-      this.problem.set(this.errors.read(error).message);
+      this.problem.set(this.errors.read(error));
     }
   }
 
@@ -125,15 +125,15 @@ export class PayPage implements OnInit {
   protected async pay(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    this.error.set('');
+    this.error.set(null);
     try {
       await this.bookings.pay(this.id(), this.method);
       this.toasts.show('Payment done. Have a good journey!');
       await this.router.navigate(['/booking', this.id()], { replaceUrl: true });
     } catch (error) {
       const problem = this.errors.read(error);
-      if (problem.code === 'HOLD_EXPIRED') this.problem.set(problem.message);
-      else this.error.set(problem.message);
+      if (problem.code === 'HOLD_EXPIRED') this.problem.set(problem);
+      else this.error.set(problem);
     } finally {
       this.busy.set(false);
     }

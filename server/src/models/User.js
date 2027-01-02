@@ -40,6 +40,8 @@ const userSchema = new Schema(
     homeCity: { type: String, default: '' },
     phone: { type: String, default: '' },
     language: { type: String, enum: LANGUAGE_CODES, default: 'en' },
+    // False while nobody has picked one. The first device then decides.
+    languageChosen: { type: Boolean, default: false },
     notify: { type: notifySchema, default: () => ({}) },
     suspendedUntil: { type: Date, default: null },
     suspendReason: { type: String, default: '' },
@@ -55,6 +57,11 @@ userSchema.methods.isSuspended = function isSuspended() {
   return Boolean(this.suspendedUntil && this.suspendedUntil > new Date());
 };
 
+/** Accounts from before the language selector have only the language of their notifications. */
+userSchema.methods.chosenLanguage = function chosenLanguage() {
+  return this.languageChosen || this.language !== 'en' ? this.language : null;
+};
+
 /** What the signed-in person sees about themselves. */
 userSchema.methods.toPrivate = function toPrivate() {
   return {
@@ -63,6 +70,7 @@ userSchema.methods.toPrivate = function toPrivate() {
     phone: this.phone,
     suspendedUntil: this.isSuspended() ? this.suspendedUntil : null,
     suspendReason: this.isSuspended() ? this.suspendReason : '',
+    language: this.chosenLanguage(),
   };
 };
 

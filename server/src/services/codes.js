@@ -40,7 +40,7 @@ async function issueCode(user, purpose) {
     },
   );
   if (!updated.modifiedCount) fail(429, 'Please wait a minute before asking for a new code');
-  const delivery = await sendCode({ to: user.email, name: user.name, code, purpose });
+  const delivery = await sendCode({ to: user.email, name: user.name, code, purpose, language: user.language });
   if (delivery === 'failed') {
     // Let the person try again at once, because nothing reached them.
     await User.updateOne({ _id: user._id }, { $unset: { [field]: 1 } });

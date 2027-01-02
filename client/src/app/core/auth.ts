@@ -16,6 +16,9 @@ export class Auth {
   /** Set by the notifications, which must disconnect this browser while the session is still valid. */
   beforeLogout?: () => Promise<unknown>;
 
+  /** Set by the languages, so that the next page already opens in the language of the account. */
+  beforeLogin?: (user: User) => Promise<unknown>;
+
   /** Runs once before the first page opens. The site still works when it fails. */
   async restore(): Promise<void> {
     try {
@@ -27,17 +30,17 @@ export class Auth {
   }
 
   async login(email: string, password: string): Promise<void> {
-    const { user } = await this.post<{ user: User }>('login', { email, password });
-    this.user.set(user);
+    await this.enter((await this.post<{ user: User }>('login', { email, password })).user);
   }
 
-  async register(name: string, email: string, password: string): Promise<Delivery> {
+  async register(name: string, email: string, password: string, language: string): Promise<Delivery> {
     const { user, delivery } = await this.post<{ user: User; delivery: Delivery }>('register', {
       name,
       email,
       password,
+      language,
     });
-    this.user.set(user);
+    await this.enter(user);
     return delivery;
   }
 
@@ -54,7 +57,7 @@ export class Auth {
   }
 
   async resetPassword(email: string, code: string, password: string): Promise<void> {
-    this.user.set((await this.post<{ user: User }>('reset-password', { email, code, password })).user);
+    await this.enter((await this.post<{ user: User }>('reset-password', { email, code, password })).user);
   }
 
   changePassword(current: string, password: string): Promise<unknown> {
@@ -87,6 +90,11 @@ export class Auth {
     if (this.user()?.verified) return true;
     void this.router.navigate(['/verify'], { queryParams: { next } });
     return false;
+  }
+
+  private async enter(user: User): Promise<void> {
+    await this.beforeLogin?.(user);
+    this.user.set(user);
   }
 
   private post<T>(path: string, body: unknown): Promise<T> {

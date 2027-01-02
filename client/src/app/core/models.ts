@@ -15,6 +15,8 @@ export interface User extends Member {
   joinedAt: string;
   suspendedUntil: string | null;
   suspendReason: string;
+  /** Null until the person has chosen one. */
+  language: string | null;
 }
 
 /** How a verification code was sent. `console` happens only on a local computer. */

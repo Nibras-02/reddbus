@@ -3,10 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Catalog } from '../../core/catalog';
 import { indiaDate } from '../../core/dates';
-import { I18n, TPipe } from '../../core/i18n';
+import { I18n, messageSignal, TPipe } from '../../core/i18n';
 import { City } from '../../core/models';
-import { CityInput } from '../../shared/city-input';
+import { CityInput, findCity } from '../../shared/city-input';
 import { Icon } from '../../shared/icon';
+
+/** The same number as BOOKING_WINDOW_DAYS on the server. */
+const BOOKING_DAYS = 90;
 
 @Component({
   selector: 'app-search-form',
@@ -44,12 +47,12 @@ export class SearchForm {
   readonly compact = input(false);
 
   protected readonly today = indiaDate();
-  protected readonly lastDay = indiaDate(60);
+  protected readonly lastDay = indiaDate(BOOKING_DAYS);
   protected readonly cities = signal<City[]>([]);
   protected readonly fromCity = signal('');
   protected readonly toCity = signal('');
   protected readonly day = signal(this.today);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
 
   constructor() {
     inject(Catalog)
@@ -69,26 +72,15 @@ export class SearchForm {
   }
 
   protected search(): void {
-    const from = this.match(this.fromCity());
-    const to = this.match(this.toCity());
-    if (!from || !to) return this.problem.set(this.i18n.t('Choose both cities from the list'));
-    if (from === to) return this.problem.set(this.i18n.t('From and To must be different cities'));
+    const from = findCity(this.cities(), this.fromCity(), this.i18n)?.name;
+    const to = findCity(this.cities(), this.toCity(), this.i18n)?.name;
+    if (!from || !to) return this.problem.set(this.i18n.phrase('Choose both cities from the list'));
+    if (from === to) return this.problem.set(this.i18n.phrase('From and To must be different cities'));
     const date = this.day();
     if (!date || date < this.today || date > this.lastDay) {
-      return this.problem.set(this.i18n.t('Choose a date within the next {days} days', { days: 60 }));
+      return this.problem.set(this.i18n.phrase('Choose a date within the next {days} days', { days: BOOKING_DAYS }));
     }
-    this.problem.set('');
+    this.problem.set(null);
     void this.router.navigate(['/search'], { queryParams: { from, to, date } });
-  }
-
-  /** Accepts "chennai" or a unique beginning such as "chen". */
-  private match(text: string): string {
-    const wanted = text.trim().toLowerCase();
-    if (!wanted) return '';
-    const names = this.cities().map((city) => city.name);
-    const exact = names.find((name) => name.toLowerCase() === wanted);
-    if (exact) return exact;
-    const starts = names.filter((name) => name.toLowerCase().startsWith(wanted));
-    return starts.length === 1 ? starts[0] : '';
   }
 }

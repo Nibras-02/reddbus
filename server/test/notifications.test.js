@@ -135,7 +135,6 @@ test('settings switch channels and topics off, and the history still shows the e
   const { body } = await settings(member, { email: 'no', topics: { hack: { email: false } }, reminderHours: [3, 999, 1] });
   assert.equal(body.email, true);
   assert.deepEqual(body.reminderHours, [3, 1]);
-  await member.client.patch('/api/notifications/settings').send({ language: 'xx' }).expect(400);
 });
 
 test('reminders come once, at the chosen time, and not for a time that was over at booking', async () => {
@@ -248,7 +247,8 @@ test('push: devices, receipts, and devices that are gone', async () => {
 test('offers go only to members who asked for them, in their language, and one link stops them', async () => {
   const yes = await newMember();
   const no = await newMember();
-  await settings(yes, { offers: true, language: 'ta' });
+  await settings(yes, { offers: true });
+  await yes.client.patch('/api/auth/me').send({ language: 'ta' }).expect(200);
   outbox.length = 0;
   const offer = {
     texts: { en: { title: 'Goa weekend offer', body: 'Buses to Goa cost less this weekend.' }, ta: { title: 'கோவா சலுகை', body: 'இந்த வார இறுதியில் கோவா பேருந்துகள் குறைந்த விலையில்.' } },
@@ -273,15 +273,17 @@ test('every language has every text with the same facts, and old messages follow
   const facts = (text) => (text.match(/\{\w+\}/g) || []).sort();
   for (const code of LANGUAGE_CODES) {
     assert.deepEqual(Object.keys(TEXTS[code]).sort(), Object.keys(TEXTS.en).sort());
-    assert.deepEqual(Object.keys(TEXTS[code].email).sort(), Object.keys(TEXTS.en.email).sort());
-    for (const type of Object.keys(TEXTS.en).filter((t) => t !== 'email')) {
+    for (const part of ['email', 'code']) {
+      assert.deepEqual(Object.keys(TEXTS[code][part]).sort(), Object.keys(TEXTS.en[part]).sort());
+    }
+    for (const type of Object.keys(TEXTS.en).filter((t) => !['email', 'code'].includes(t))) {
       TEXTS[code][type].forEach((text, i) => assert.deepEqual(facts(text), facts(TEXTS.en[type][i]), `${code} ${type}`));
     }
   }
   const member = await newMember();
   await buyTicket(member);
   assert.match((await history(member)).items[0].title, /Booking confirmed/);
-  await settings(member, { language: 'hi' });
+  await member.client.patch('/api/auth/me').send({ language: 'hi' }).expect(200);
   assert.match((await history(member)).items[0].title, /बुकिंग पक्की/);
 });
 
@@ -300,4 +302,18 @@ test('people see and change only their own notifications, and the timer needs it
   await member.client.get('/api/admin/notifications').expect(403);
   const { body } = await admin.client.get('/api/admin/notifications').expect(200);
   assert.ok(body.totals.find((t) => t.channel === 'email').sent > 0);
+});
+
+test('the app starts and answers without the push library, and city names have every language', () => {
+  const { execFileSync } = require('node:child_process');
+  // Vercel cannot require() an ES module, so the library must not be needed for a login or a search.
+  const script = "require('../api/index.js'); require('./src/services/push').loadLibrary().then((m) => process.exit(m.sendNotification ? 0 : 1))";
+  execFileSync(process.execPath, ['--no-experimental-require-module', '-e', script], { cwd: `${__dirname}/..`, env: { ...process.env, NODE_ENV: 'test' } });
+
+  const { CITIES, cityName } = require('../src/i18n/cities');
+  for (const [name] of require('../scripts/seed-data').cities) {
+    assert.deepEqual(Object.keys(CITIES[name]), LANGUAGE_CODES.filter((code) => code !== 'en'));
+  }
+  assert.equal(cityName('Chennai', 'ta'), 'சென்னை');
+  assert.equal(cityName('New City', 'ta'), 'New City');
 });

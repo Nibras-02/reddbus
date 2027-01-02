@@ -6,7 +6,7 @@ import { Auth } from '../../core/auth';
 import { Community, CommentResult } from '../../core/community';
 import { AgoPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { CountPipe, TPipe } from '../../core/i18n';
+import { CountPipe, messageSignal, RoutePipe, TPipe } from '../../core/i18n';
 import { Comment, Post } from '../../core/models';
 import { PageTitle } from '../../core/page-title';
 import { Icon } from '../../shared/icon';
@@ -16,12 +16,12 @@ import { PostCard } from './post-card';
 
 @Component({
   selector: 'app-post-page',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, PostCard, Author, Empty, VerifyNote, Icon, TPipe, CountPipe, AgoPipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, PostCard, Author, Empty, VerifyNote, Icon, TPipe, RoutePipe, CountPipe, AgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap page">
       @if (problem()) {
-        <app-empty icon="message-square-text" title="This post is not available" [text]="problem()">
+        <app-empty icon="message-square-text" heading="This post is not available" [text]="problem()">
           <a routerLink="/community" class="btn">{{ 'Open the community' | t }}</a>
         </app-empty>
       } @else if (post(); as p) {
@@ -78,7 +78,7 @@ import { PostCard } from './post-card';
           <aside class="stack">
             @if (p.from) {
               <section class="card">
-                <h2>{{ p.from }} {{ 'to' | t }} {{ p.to }}</h2>
+                <h2>{{ p | route }}</h2>
                 <p class="muted">{{ 'Travel this route yourself.' | t }}</p>
                 <a class="btn wide side-btn" routerLink="/search" [queryParams]="{ from: p.from, to: p.to }">
                   <app-icon name="bus" />{{ 'See buses' | t }}
@@ -185,7 +185,7 @@ export class PostPage {
   protected readonly post = signal<Post | null>(null);
   protected readonly comments = signal<Comment[]>([]);
   protected readonly related = signal<Post[]>([]);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly fromShare = signal(false);
   protected readonly busy = signal(false);
   protected readonly replyTo = signal('');
@@ -216,7 +216,7 @@ export class PostPage {
 
   private async load(id: string): Promise<void> {
     this.post.set(null);
-    this.problem.set('');
+    this.problem.set(null);
     this.related.set([]);
     try {
       const { comments, ...post } = await this.community.post(id);
@@ -232,7 +232,7 @@ export class PostPage {
         if (id === this.id()) this.related.set(page.items.filter((item) => item.id !== id).slice(0, 4));
       }
     } catch (error) {
-      if (id === this.id() && !this.post()) this.problem.set(this.errors.read(error).message);
+      if (id === this.id() && !this.post()) this.problem.set(this.errors.read(error));
     }
   }
 

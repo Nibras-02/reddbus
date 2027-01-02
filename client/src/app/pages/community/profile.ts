@@ -4,7 +4,7 @@ import { Auth } from '../../core/auth';
 import { Community } from '../../core/community';
 import { AgoPipe, WhenPipe } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { TPipe } from '../../core/i18n';
+import { messageSignal, TPipe } from '../../core/i18n';
 import { Activity, Profile } from '../../core/models';
 import { PageTitle } from '../../core/page-title';
 import { Icon } from '../../shared/icon';
@@ -27,7 +27,7 @@ const TABS = [
   template: `
     <div class="wrap page narrow">
       @if (problem()) {
-        <app-empty icon="user" title="This profile is not available" [text]="problem()" />
+        <app-empty icon="user" heading="This profile is not available" [text]="problem()" />
       } @else if (profile(); as p) {
         <header class="card">
           <div class="profile-head">
@@ -40,7 +40,7 @@ const TABS = [
                 }
               </h1>
               <p class="muted">
-                @if (p.homeCity) {{{ p.homeCity }}. }{{ 'Member since {date}' | t: { date: (p.joinedAt | when: 'month') } }}
+                @if (p.homeCity) {{{ p.homeCity | t }}. }{{ 'Member since {date}' | t: { date: (p.joinedAt | when: 'month') } }}
               </p>
               @if (p.bio) {
                 <p>{{ p.bio }}</p>
@@ -101,7 +101,7 @@ const TABS = [
           }
         } @empty {
           @if (loaded()) {
-            <app-empty icon="message-square-text" title="Nothing here yet">
+            <app-empty icon="message-square-text" heading="Nothing here yet">
               @if (mine()) {
                 <a routerLink="/community/new" class="btn">{{ 'Write a post' | t }}</a>
               }
@@ -142,7 +142,7 @@ export class ProfilePage {
   protected readonly badges = BADGES;
   protected readonly statusText = STATUS_TEXT;
   protected readonly profile = signal<Profile | null>(null);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly tab = signal('all');
   protected readonly items = signal<Activity[]>([]);
   protected readonly loaded = signal(false);
@@ -158,14 +158,14 @@ export class ProfilePage {
       this.round();
       let current = true;
       onCleanup(() => (current = false));
-      this.problem.set('');
+      this.problem.set(null);
       this.community.profile(id).then(
         (profile) => {
           if (!current) return;
           this.profile.set(profile);
           this.pageTitle.set(profile.name);
         },
-        (error) => current && this.problem.set(this.errors.read(error).message),
+        (error) => current && this.problem.set(this.errors.read(error)),
       );
     });
     effect((onCleanup) => {

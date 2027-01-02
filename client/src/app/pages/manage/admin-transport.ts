@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { Catalog } from '../../core/catalog';
 import { DurationPipe, MoneyPipe, WhenPipe, indiaDate } from '../../core/dates';
-import { I18n, TPipe } from '../../core/i18n';
+import { I18n, RoutePipe, TPipe } from '../../core/i18n';
 import { City, Trip } from '../../core/models';
 import { Dialogs } from '../../shared/ui';
 import { AMENITIES, busType } from '../travel/labels';
@@ -12,7 +12,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 @Component({
   selector: 'app-admin-departures',
-  imports: [FormsModule, TPipe, WhenPipe],
+  imports: [FormsModule, TPipe, RoutePipe, WhenPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -21,7 +21,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
           <span>{{ 'Route' | t }}</span>
           <select [ngModel]="route()" (ngModelChange)="route.set($event)">
             @for (r of routes(); track r._id) {
-              <option [value]="r._id">{{ r.from }} {{ 'to' | t }} {{ r.to }}</option>
+              <option [value]="r._id">{{ r | route }}</option>
             }
           </select>
         </label>
@@ -127,7 +127,7 @@ export class AdminDepartures extends AdminTab {
 
 @Component({
   selector: 'app-admin-timetable',
-  imports: [FormsModule, TPipe, MoneyPipe],
+  imports: [FormsModule, TPipe, RoutePipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -139,7 +139,7 @@ export class AdminDepartures extends AdminTab {
             <select name="route" [disabled]="!!editing()" [(ngModel)]="form.route">
               <option value="">{{ 'Choose' | t }}</option>
               @for (r of routes(); track r._id) {
-                <option [value]="r._id">{{ r.from }} {{ 'to' | t }} {{ r.to }}</option>
+                <option [value]="r._id">{{ r | route }}</option>
               }
             </select>
           </label>
@@ -181,7 +181,7 @@ export class AdminDepartures extends AdminTab {
           <tbody>
             @for (s of shown(); track s._id) {
               <tr [class.muted]="!s.active">
-                <td>{{ s.route.from }} {{ 'to' | t }} {{ s.route.to }}</td>
+                <td>{{ s.route | route }}</td>
                 <td>{{ s.departureTime }}</td>
                 <td>{{ s.bus.operator }}<br /><small class="muted">{{ busType(s.bus) | t }}</small></td>
                 <td>{{ s.fare | money }}</td>
@@ -214,7 +214,7 @@ export class AdminTimetable extends AdminTab {
   protected readonly find = signal('');
   protected readonly matching = computed(() => {
     const text = this.find().trim().toLowerCase();
-    return this.schedules().filter((s) => `${s.route.from} ${s.route.to}`.toLowerCase().includes(text));
+    return this.schedules().filter((s) => [s.route.from, s.route.to].flatMap((city) => [city, this.i18n.t(city)]).join(' ').toLowerCase().includes(text));
   });
   protected readonly shown = computed(() => this.matching().slice(0, 40));
   protected form = this.blank();
@@ -273,7 +273,7 @@ export class AdminTimetable extends AdminTab {
 
 @Component({
   selector: 'app-admin-routes',
-  imports: [FormsModule, TPipe, DurationPipe],
+  imports: [FormsModule, TPipe, RoutePipe, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
@@ -286,7 +286,7 @@ export class AdminTimetable extends AdminTab {
               <select [name]="side[0]" [(ngModel)]="form[side[0]]">
                 <option value="">{{ 'Choose' | t }}</option>
                 @for (city of cities(); track city.name) {
-                  <option [value]="city.name">{{ city.name }}</option>
+                  <option [value]="city.name">{{ city.name | t }}</option>
                 }
               </select>
             </label>
@@ -305,8 +305,8 @@ export class AdminTimetable extends AdminTab {
           <tbody>
             @for (r of routes(); track r._id) {
               <tr [class.muted]="!r.active">
-                <td>{{ r.from }} {{ 'to' | t }} {{ r.to }}</td>
-                <td>{{ r.distanceKm }} km</td>
+                <td>{{ r | route }}</td>
+                <td>{{ '{n} km' | t: { n: r.distanceKm } }}</td>
                 <td>{{ r.durationMin | duration }}</td>
                 <td><button type="button" class="btn quiet small" (click)="toggle(r)">{{ (r.active ? 'Stop' : 'Start again') | t }}</button></td>
               </tr>

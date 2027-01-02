@@ -5,7 +5,7 @@ import { Catalog } from '../../core/catalog';
 import { Community } from '../../core/community';
 import { DurationPipe, MoneyPipe, WhenPipe, indiaDate } from '../../core/dates';
 import { Errors } from '../../core/errors';
-import { CountPipe, TPipe } from '../../core/i18n';
+import { CountPipe, messageSignal, RoutePipe, TPipe } from '../../core/i18n';
 import { Post, Trip } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Empty } from '../../shared/ui';
@@ -25,7 +25,7 @@ const NO_FILTERS = { ac: '', type: '', slots: [] as string[], operators: [] as s
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, RouterLink, SearchForm, PostCard, Icon, Empty, TPipe, CountPipe, WhenPipe, DurationPipe, MoneyPipe],
+  imports: [FormsModule, RouterLink, SearchForm, PostCard, Icon, Empty, TPipe, RoutePipe, CountPipe, WhenPipe, DurationPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap page">
@@ -33,7 +33,7 @@ const NO_FILTERS = { ac: '', type: '', slots: [] as string[], operators: [] as s
 
       <div class="section-head search-head">
         <div>
-          <h1>{{ from() }} {{ 'to' | t }} {{ to() }}</h1>
+          <h1>{{ { from: from(), to: to() } | route }}</h1>
           @if (trips(); as list) {
             <p class="muted">{{ day() | when: 'day' }}, {{ list.length | count: '{n} bus' : '{n} buses' }}</p>
           }
@@ -55,11 +55,11 @@ const NO_FILTERS = { ac: '', type: '', slots: [] as string[], operators: [] as s
       </div>
 
       @if (problem()) {
-        <app-empty icon="triangle-alert" title="The buses could not be loaded" [text]="problem()" />
+        <app-empty icon="triangle-alert" heading="The buses could not be loaded" [text]="problem()" />
       } @else if (!trips()) {
         <p class="loading">{{ 'Looking for buses' | t }}</p>
       } @else if (!trips()!.length) {
-        <app-empty title="No buses on this day" text="Try another date, or look for a nearby city." />
+        <app-empty heading="No buses on this day" text="Try another date, or look for a nearby city." />
       } @else {
         <div class="results">
           <aside class="card filters" [class.open]="showFilters()">
@@ -138,7 +138,7 @@ const NO_FILTERS = { ac: '', type: '', slots: [] as string[], operators: [] as s
                 </div>
               </article>
             } @empty {
-              <app-empty icon="search" title="No bus matches these filters">
+              <app-empty icon="search" heading="No bus matches these filters">
                 <button type="button" class="btn quiet" (click)="clear()">{{ 'Clear filters' | t }}</button>
               </app-empty>
             }
@@ -188,7 +188,7 @@ export class SearchPage {
   protected readonly slots = SLOTS;
   protected readonly trips = signal<Trip[] | null>(null);
   protected readonly posts = signal<Post[]>([]);
-  protected readonly problem = signal('');
+  protected readonly problem = messageSignal();
   protected readonly sort = signal<Sort>('departure');
   protected readonly filters = signal(NO_FILTERS);
   protected readonly showFilters = signal(false);
@@ -223,11 +223,11 @@ export class SearchPage {
       let current = true;
       onCleanup(() => (current = false)); // ignore answers for an older search
       this.trips.set(null);
-      this.problem.set('');
+      this.problem.set(null);
       this.filters.set(NO_FILTERS);
       this.catalog.search(from, to, date).then(
         (result) => current && this.trips.set(result.trips),
-        (error) => current && this.problem.set(this.errors.read(error).message),
+        (error) => current && this.problem.set(this.errors.read(error)),
       );
       this.posts.set([]);
       if (from && to) {

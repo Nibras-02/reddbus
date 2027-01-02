@@ -36,7 +36,7 @@ in the booking form.
 | 8 | Choose channels and topics | Settings | Switch off Email for Booking confirmations and book again. No email comes, and the history says "Switched off in the settings". | ☐ |
 | 9 | Delivery status | Notifications, and Admin, Notifications | Each message shows Sent, Delivered, Opened, Trying again, Failed or Not sent, with the reason. The admin page has totals and a log of all messages. | ☐ |
 | 10 | Retry | Notifications | See "Test a retry" below. | ☐ |
-| 11 | Localization | Settings, Language of notifications | Choose हिन्दी, தமிழ், తెలుగు or മലയാളം and send a test. The email, the push message and the whole history are in that language. (The rest of the website is translated in Task 3.) | ☐ |
+| 11 | Localization | Language selector in the header, or Settings | Choose हिन्दी, தமிழ், తెలుగు or മലയാളം and send a test. The email, the push message and the whole history are in that language. | ☐ |
 | 12 | Notification history in the app | Bell | All and Unread, a filter by topic, Mark all as read, and Show more. Clicking a title opens the ticket. | ☐ |
 | 13 | Works on a phone | Phone size | In Chrome press F12, then Ctrl + Shift + M. The bell stays in the header beside the menu. | ☐ |
 

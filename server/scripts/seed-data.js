@@ -59,17 +59,6 @@ const routes = [
   ['Kolkata', 'Siliguri', 580, 720, 1100],
 ];
 
-const operators = ['Kaveri Lines', 'Neela Travels', 'Sahyadri Express', 'Orbit Coaches', 'Malabar Rider', 'Deccan Star'];
-
-// departure time, seat type, AC, fare compared with the base, amenities
-const services = [
-  ['06:30', 'seater', true, 1, ['charging', 'water', 'tracking']],
-  ['13:15', 'semi', false, 0.75, ['charging', 'water']],
-  ['20:45', 'sleeper', true, 1.45, ['wifi', 'charging', 'blanket', 'water', 'reading-light', 'tracking']],
-  ['22:30', 'sleeper', false, 1.1, ['charging', 'reading-light', 'tracking']],
-  ['23:15', 'semi', true, 1.15, ['wifi', 'charging', 'blanket', 'water']],
-];
-
 const plates = {
   Bengaluru: 'KA01', Chennai: 'TN09', Kochi: 'KL07', Hyderabad: 'TS09', Mumbai: 'MH01',
   Pune: 'MH12', Ahmedabad: 'GJ01', Delhi: 'DL01', Kolkata: 'WB02',
@@ -147,4 +136,4 @@ const comments = [
   [26, 'kavya', 'Roasted peanuts and dry chapati rolls always work for us.', []],
 ];
 
-module.exports = { cities, routes, operators, services, plates, boards, members, posts, comments };
+module.exports = { cities, routes, plates, boards, members, posts, comments };
